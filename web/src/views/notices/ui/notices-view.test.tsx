@@ -78,7 +78,7 @@ describe("NoticesView", () => {
     fireEvent.click(screen.getByRole("button", { name: "공지 공지 1 열기" }));
     expect(openTab).toHaveBeenCalledWith({ route: "notice", params: { id: "1" } });
     openTab.mockClear();
-    fireEvent.click(within(second).getByText("강민호").closest('[role="cell"]')!);
+    fireEvent.click(within(second).getByText("강민호"));
     expect(openTab).toHaveBeenCalledWith({ route: "notice", params: { id: "2" } });
     expect(screen.queryByRole("button", { name: "공지 관리" })).toBeNull();
   });

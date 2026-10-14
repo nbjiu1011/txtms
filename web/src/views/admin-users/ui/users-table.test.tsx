@@ -20,7 +20,7 @@ function renderTable(members: Member[], onOpen = vi.fn(), onRoles = vi.fn(), onR
 }
 
 const rowOf = (name: string) =>
-  screen.getByRole("button", { name: `${name} 상세 보기` }).closest('[role="row"]') as HTMLElement;
+  screen.getByRole("button", { name: `${name} 상세 보기` }).closest("tr") as HTMLElement;
 
 describe("UsersTable", () => {
   it("shows the address awaiting confirmation under the current email", () => {

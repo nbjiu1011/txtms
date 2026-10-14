@@ -1,16 +1,28 @@
 "use client";
 
-import "react-data-table-component/css";
-import RDataTable, { type PaginationComponentProps, type TableColumn } from "react-data-table-component";
-import type { CSSProperties, ReactNode } from "react";
+import { createColumnHelper, tableFeatures, useTable, type RowData } from "@tanstack/react-table";
+import { useMemo, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { cn } from "@/shared/lib";
 import { Pager } from "./pager";
 
-/** A column; `rowAction` columns hold their own buttons, so a click there does not open the row. */
-export type DataTableColumn<T> = TableColumn<T> & {
+/** A column of {@link DataTable}. */
+export interface DataTableColumn<T> {
+  id?: string;
+  /** Header text. */
+  name: ReactNode;
+  cell: (row: T) => ReactNode;
+  /** Fixed width (`"120px"`). */
+  width?: string;
+  minWidth?: string;
+  /** Takes the remaining width (the main text column). */
+  grow?: number;
+  right?: boolean;
+  center?: boolean;
+  /** Lets the text wrap (default: one line). */
+  wrap?: boolean;
   /** The cell holds its own control (button, link): clicks on it do not count as a row click. */
   rowAction?: boolean;
-};
+}
 
 export interface DataTablePage {
   /** Zero-based page. */
@@ -37,12 +49,14 @@ export interface DataTableProps<T> {
   className?: string;
 }
 
+const features = tableFeatures({});
+
 /**
- * The list table of every screen (react-data-table-component, user decision 2026-10-14). Styled from the design
- * tokens through the library's `--rdt-*` variables; rows open their detail on click (pointer + highlight); paging is
- * done by the server (`page` / `onPage`, 20 rows) with numbered pages. No client sorting — the API orders lists.
+ * The list table of every screen, on TanStack Table (headless: the markup and styles are ours). A click anywhere
+ * on a row opens its detail; cells of `rowAction` columns keep their own buttons. Paging is done by the server
+ * (`page` / `onPage`, 20 rows) with the app {@link Pager}. No client sorting — the API orders lists.
  */
-export function DataTable<T>({
+export function DataTable<T extends RowData>({
   label,
   columns,
   data,
@@ -54,65 +68,139 @@ export function DataTable<T>({
   empty,
   className,
 }: DataTableProps<T>) {
-  // The library counts a click as a row click only when the clicked element itself is the cell (it checks the
-  // target's data-tag), so a click on a chip or a name inside a cell would do nothing. Plain cells therefore let
-  // clicks through their content to the cell; `rowAction` cells keep their own buttons clickable instead.
-  const cols = columns.map(({ rowAction, ...c }) => {
-    if (rowAction) return { ...c, ignoreRowClick: true };
-    const render = c.cell;
-    if (!onRowClick || !render) return c;
-    return {
-      ...c,
-      cell: (row: T, index: number, column: TableColumn<T>, id: string | number) => (
-        <div className="pointer-events-none contents">{render(row, index, column, id)}</div>
+  const defs = useMemo(() => {
+    const helper = createColumnHelper<typeof features, T>();
+    return helper.columns(
+      columns.map((c, i) =>
+        helper.display({
+          id: c.id ?? `col-${i}`,
+          header: () => c.name,
+          cell: (ctx) => c.cell(ctx.row.original),
+        }),
       ),
-    };
+    );
+  }, [columns]);
+  const byId = useMemo(() => new Map(columns.map((c, i) => [c.id ?? `col-${i}`, c])), [columns]);
+  const table = useTable({
+    features,
+    columns: defs,
+    data,
+    getRowId: (row: T, index: number) => {
+      const key = (row as Record<string, unknown>)[keyField];
+      return key === undefined || key === null ? String(index) : String(key);
+    },
   });
-  const paged = !!page && page.totalElements > page.size;
+
+  const totalPages = page ? Math.ceil(page.totalElements / page.size) : 0;
+  const rows = table.getRowModel().rows;
+  const clickable = !!onRowClick;
+
   return (
-    <div className={cn("txtms-table", className)} style={TOKENS} aria-busy={loading || undefined}>
-      <RDataTable<T>
-        ariaLabel={label}
-        columns={cols}
-        data={data}
-        keyField={keyField as keyof T & string}
-        onRowClicked={onRowClick ? (row) => onRowClick(row) : undefined}
-        pointerOnHover={!!onRowClick}
-        highlightOnHover={!!onRowClick}
-        progressPending={loading}
-        progressComponent={<div className="px-3 py-8 text-center text-[13px] text-sub">불러오는 중…</div>}
-        noDataComponent={empty ?? <div className="px-3 py-8 text-center text-[13px] text-sub">표시할 항목이 없습니다.</div>}
-        persistTableHead
-        headerSeparator={false}
-        columnSeparator={false}
-        responsive
-        pagination={paged}
-        paginationServer
-        paginationTotalRows={page?.totalElements ?? 0}
-        paginationPerPage={page?.size ?? 20}
-        paginationPage={page ? page.number + 1 : 1}
-        onChangePage={(p) => onPage?.(p - 1)}
-        paginationComponent={TablePager}
-      />
+    <div className={cn("overflow-x-auto", className)} aria-busy={loading || undefined}>
+      <table aria-label={label} className="w-full border-collapse text-[13px] text-ink">
+        <thead>
+          {table.getHeaderGroups().map((group) => (
+            <tr key={group.id}>
+              {group.headers.map((header) => {
+                const col = byId.get(header.column.id);
+                return (
+                  <th
+                    key={header.id}
+                    scope="col"
+                    style={layout(col)}
+                    className={cn(
+                      "h-[38px] border-b border-line px-3 text-left align-middle text-[12px] font-medium whitespace-nowrap text-sub",
+                      col?.right && "text-right",
+                      col?.center && "text-center",
+                    )}
+                  >
+                    {header.isPlaceholder ? null : <table.FlexRender header={header} />}
+                  </th>
+                );
+              })}
+            </tr>
+          ))}
+        </thead>
+        <tbody>
+          {loading ? (
+            <tr>
+              <td colSpan={columns.length} className="px-3 py-8 text-center text-sub">
+                불러오는 중…
+              </td>
+            </tr>
+          ) : rows.length === 0 ? (
+            <tr>
+              <td colSpan={columns.length} className="p-0">
+                {empty ?? <div className="px-3 py-8 text-center text-sub">표시할 항목이 없습니다.</div>}
+              </td>
+            </tr>
+          ) : (
+            rows.map((row) => (
+              <tr
+                key={row.id}
+                onClick={clickable ? () => openFromRow(() => onRowClick(row.original)) : undefined}
+                className={cn(
+                  "border-b border-line last:border-b-0",
+                  clickable && "cursor-pointer hover:bg-indigo-soft",
+                )}
+              >
+                {row.getAllCells().map((cell) => {
+                  const col = byId.get(cell.column.id);
+                  return (
+                    <td
+                      key={cell.id}
+                      style={layout(col)}
+                      onClick={col?.rowAction ? stop : undefined}
+                      onKeyDown={col?.rowAction ? stopKeys : undefined}
+                      className={cn(
+                        "h-[46px] px-3 py-2 align-middle",
+                        !col?.wrap && "whitespace-nowrap",
+                        col?.right && "text-right",
+                        col?.center && "text-center",
+                      )}
+                    >
+                      <table.FlexRender cell={cell} />
+                    </td>
+                  );
+                })}
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+      {page && !loading && totalPages > 1 ? (
+        <Pager page={page.number} totalPages={totalPages} onPage={(p: number) => onPage?.(p)} />
+      ) : null}
     </div>
   );
 }
 
-/** The app's pager (이전 · page numbers · 다음, `n / N`) in place of the library's. */
-function TablePager({ rowsPerPage, rowCount, currentPage, onChangePage }: PaginationComponentProps) {
-  return (
-    <Pager
-      page={currentPage - 1}
-      totalPages={Math.ceil(rowCount / rowsPerPage)}
-      onPage={(p) => onChangePage(p + 1, rowCount)}
-    />
-  );
+/** Column width rules: a fixed `width`, a `minWidth`, or nothing (the growing main column takes the rest). */
+function layout<T>(col: DataTableColumn<T> | undefined): CSSProperties | undefined {
+  if (!col) return undefined;
+  if (col.width) return { width: col.width, minWidth: col.minWidth ?? col.width };
+  if (col.minWidth) return { minWidth: col.minWidth };
+  return undefined;
+}
+
+/** A row click opens the row, unless it ends a text selection (copying a value must not navigate). */
+function openFromRow(open: () => void) {
+  if (typeof window !== "undefined" && window.getSelection?.()?.toString()) return;
+  open();
+}
+
+/** Clicks inside a `rowAction` cell belong to its own controls. */
+function stop(event: MouseEvent) {
+  event.stopPropagation();
+}
+
+function stopKeys(event: KeyboardEvent) {
+  event.stopPropagation();
 }
 
 /**
- * The cell text that opens the row, as a real button: keyboard and screen-reader users reach the detail through it
- * (react-data-table-component rows are not focusable). Put it in a `rowAction` column, so a click is not counted
- * twice.
+ * The cell text that opens the row, as a real button: keyboard and screen-reader users reach the detail through it.
+ * Put it in a `rowAction` column, so a click is not counted twice.
  */
 export function RowLink({ onClick, children, label }: { onClick: () => void; children: ReactNode; label?: string }) {
   return (
@@ -126,27 +214,3 @@ export function RowLink({ onClick, children, label }: { onClick: () => void; chi
     </button>
   );
 }
-
-/** Library variables mapped to the design tokens. */
-const TOKENS = {
-  "--rdt-color-bg": "var(--surface)",
-  "--rdt-color-header-bg": "var(--surface)",
-  "--rdt-color-footer-bg": "var(--surface)",
-  "--rdt-color-text-primary": "var(--ink)",
-  "--rdt-color-text-secondary": "var(--sub)",
-  "--rdt-color-divider": "var(--line)",
-  "--rdt-color-highlight": "var(--indigo-soft)",
-  "--rdt-color-highlight-text": "var(--ink)",
-  "--rdt-color-primary": "var(--navy)",
-  "--rdt-color-btn": "var(--sub)",
-  "--rdt-color-btn-hover": "var(--sunk)",
-  "--rdt-color-btn-focus": "var(--indigo-soft)",
-  "--rdt-color-btn-disabled": "var(--line2)",
-  "--rdt-font-family": "var(--font-sans)",
-  "--rdt-font-size": "13px",
-  "--rdt-font-size-header": "12px",
-  "--rdt-row-height": "46px",
-  "--rdt-header-height": "38px",
-  "--rdt-cell-padding-x": "12px",
-  "--rdt-border-radius": "0px",
-} as CSSProperties;

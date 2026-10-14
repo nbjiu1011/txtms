@@ -62,7 +62,7 @@ function setup() {
 }
 
 const row = (title: string) =>
-  screen.getByRole("button", { name: `${title} 상세 보기` }).closest('[role="row"]') as HTMLElement;
+  screen.getByRole("button", { name: `${title} 상세 보기` }).closest("tr") as HTMLElement;
 
 describe("AdminNoticesView", () => {
   it("shows the state of each notice; the rows have no action buttons and open the detail", () => {

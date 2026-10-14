@@ -9,7 +9,7 @@ if (typeof Element !== "undefined") {
   Element.prototype.scrollIntoView ??= () => {};
 }
 
-// react-data-table-component reads the viewport width (matchMedia) and watches its size (ResizeObserver).
+// Browser APIs jsdom lacks that UI libraries call (viewport media queries, element resize).
 if (typeof window !== "undefined") {
   window.matchMedia ??= (query: string) =>
     ({

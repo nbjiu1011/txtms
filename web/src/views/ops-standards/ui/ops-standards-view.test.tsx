@@ -195,7 +195,7 @@ describe("데이터셋 시드", () => {
     expect(screen.getByRole("heading", { level: 1, name: "교정 데이터셋" })).toBeTruthy();
     expect(screen.queryByText("규칙 보기")).toBeNull();
     // a click elsewhere on the row opens the rules
-    const row = screen.getByRole("button", { name: "알림톡 v2 규칙 보기" }).closest<HTMLElement>('[role="row"]')!;
+    const row = screen.getByRole("button", { name: "알림톡 v2 규칙 보기" }).closest<HTMLElement>("tr")!;
     fireEvent.click(within(row).getAllByRole("cell")[1]);
     expect(screen.getByRole("dialog", { name: "알림톡 v2 규칙" })).toBeTruthy();
   });

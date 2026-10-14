@@ -64,8 +64,8 @@ describe("ArchiveTable", () => {
 
   it("a row click or the title opens the latest content", () => {
     const { row, props } = setup();
-    // a plain cell (react-data-table-component counts clicks on the cell element itself)
-    fireEvent.click(within(row).getByText("REQ-2609-106").closest('[role="cell"]')!);
+    // a click anywhere in the row opens it
+    fireEvent.click(within(row).getByText("REQ-2609-106"));
     expect(props.onOpenContent).toHaveBeenCalledWith("REQ-2609-106", "C1");
     fireEvent.click(within(row).getByRole("button", { name: "청구 금액 안내 v1 열기" }));
     expect(props.onOpenContent).toHaveBeenCalledTimes(2);

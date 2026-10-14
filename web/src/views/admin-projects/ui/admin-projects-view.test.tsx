@@ -75,7 +75,7 @@ function setup() {
 }
 
 const row = (name: string) =>
-  screen.getByRole("button", { name: `${name} 정보` }).closest('[role="row"]') as HTMLElement;
+  screen.getByRole("button", { name: `${name} 정보` }).closest("tr") as HTMLElement;
 const openInfo = async (name: string) => {
   fireEvent.click(screen.getByRole("button", { name: `${name} 정보` }));
   return screen.findByRole("dialog", { name });

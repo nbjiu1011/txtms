@@ -66,7 +66,7 @@ function setup(variables: Variable[]) {
 afterEach(() => vi.restoreAllMocks());
 
 const row = (key: string) =>
-  screen.getAllByRole("row").find((r) => r.textContent?.includes(key) && r.querySelector('[role="cell"]')) as HTMLElement;
+  screen.getAllByRole("row").find((r) => r.textContent?.includes(key) && r.querySelector("td")) as HTMLElement;
 
 describe("AdminVariablesView", () => {
   it("marks variables in use; the row opens the editor, whose 삭제 is blocked for a variable in use", async () => {

@@ -98,7 +98,7 @@ describe("고객사 관리 list", () => {
     fireEvent.click(screen.getByRole("button", { name: "고객사3 열기" }));
     expect(p.openTab).toHaveBeenCalledWith({ route: "opsCustomer", params: { id: "3" } });
     // a click on another cell of the row opens it too
-    const row = screen.getByRole("button", { name: "고객사7 열기" }).closest<HTMLElement>('[role="row"]')!;
+    const row = screen.getByRole("button", { name: "고객사7 열기" }).closest<HTMLElement>("tr")!;
     fireEvent.click(within(row).getAllByRole("cell")[1]);
     expect(p.openTab).toHaveBeenCalledWith({ route: "opsCustomer", params: { id: "7" } });
     // status actions live on the detail page only

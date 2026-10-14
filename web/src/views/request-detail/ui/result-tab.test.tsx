@@ -55,7 +55,7 @@ describe("ResultTab", () => {
     fireEvent.click(screen.getByRole("button", { name: "C1 청구 금액 안내 열기" }));
     expect(onOpenContent).toHaveBeenCalledWith("C1");
     // a plain-text cell counts as a row click
-    fireEvent.click(screen.getByText("v" + request088U1.bundle!.items[0].version).closest('[role="cell"]')!);
+    fireEvent.click(screen.getByText("v" + request088U1.bundle!.items[0].version));
     expect(onOpenContent).toHaveBeenCalledTimes(2);
     // 복사 does not open the row; 후속 요청 lives in the content tab and the request header
     fireEvent.click(screen.getByRole("button", { name: "C1 문안 복사" }));
