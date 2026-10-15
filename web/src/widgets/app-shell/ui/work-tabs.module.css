@@ -132,3 +132,26 @@
     grid-column: 1;
   }
 }
+
+/* 전체 닫기: pushed to the right end of the tab row */
+.closeAll {
+  margin-left: auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--sub);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+}
+.closeAll:hover {
+  background: var(--sunk);
+  color: var(--ink);
+}

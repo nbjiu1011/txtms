@@ -4,7 +4,7 @@ import { useState } from "react";
 import { cn } from "@/shared/lib";
 import { ADMIN_MENU, ROUTES, WORK_MENU, type RouteKey, type TabRef } from "@/shared/config/routes";
 import { Icon, Tag } from "@/shared/ui";
-import { Modal, Popover, PopoverBody, PopoverHeader, PopoverItem, PopoverSection } from "@/shared/common";
+import { ConfirmModal, Modal, Popover, PopoverBody, PopoverHeader, PopoverItem, PopoverSection } from "@/shared/common";
 import type { WorkTab } from "../model/tab-model";
 import { useRecentContents } from "../model/use-recent-contents";
 import styles from "./work-tabs.module.css";
@@ -18,6 +18,8 @@ export interface WorkTabsProps {
   onSelect: (tab: WorkTab) => void;
   /** Close without confirmation (the dirty check happens here). */
   onClose: (tab: WorkTab) => void;
+  /** Close every tab without confirmation (the dirty check happens here); a dashboard tab remains. */
+  onCloseAll: () => void;
   onOpen: (ref: TabRef) => void;
 }
 
@@ -32,16 +34,33 @@ export function tabTitle(tab: WorkTab): string {
 }
 
 /** `.tabs[role=tablist]` — open work tabs, dirty marker, close, and the `+` add popover. */
-export function WorkTabs({ tabs, activeId, visibleRoutes, projectId, onSelect, onClose, onOpen }: WorkTabsProps) {
+export function WorkTabs({
+  tabs,
+  activeId,
+  visibleRoutes,
+  projectId,
+  onSelect,
+  onClose,
+  onCloseAll,
+  onOpen,
+}: WorkTabsProps) {
   const [addEl, setAddEl] = useState<HTMLButtonElement | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [confirmTab, setConfirmTab] = useState<WorkTab | null>(null);
+  const [confirmAll, setConfirmAll] = useState(false);
+  const dirtyCount = tabs.filter((tab) => tab.dirty).length;
   const recentContents = useRecentContents(projectId, addOpen);
   const menus = [...WORK_MENU, ...ADMIN_MENU].filter((route) => visibleRoutes.has(route));
 
   const requestClose = (tab: WorkTab) => {
     if (tab.dirty) setConfirmTab(tab);
     else onClose(tab);
+  };
+
+  // tabs reopen in one click, so closing them all asks only when unsaved changes would be lost
+  const requestCloseAll = () => {
+    if (dirtyCount > 0) setConfirmAll(true);
+    else onCloseAll();
   };
 
   const openFromPopover = (ref: TabRef) => {
@@ -106,6 +125,12 @@ export function WorkTabs({ tabs, activeId, visibleRoutes, projectId, onSelect, o
         >
           +
         </button>
+        {tabs.length > 1 ? (
+          <button type="button" className={styles.closeAll} title="열린 탭을 모두 닫습니다" onClick={requestCloseAll}>
+            <Icon name="x" size={12} />
+            전체 닫기
+          </button>
+        ) : null}
       </nav>
       <Popover open={addOpen} anchor={addEl} onClose={() => setAddOpen(false)} label="새 탭으로 열기" width={320}>
         <PopoverHeader>
@@ -148,6 +173,14 @@ export function WorkTabs({ tabs, activeId, visibleRoutes, projectId, onSelect, o
         onOk={() => {
           if (confirmTab) onClose(confirmTab);
         }}
+      />
+      <ConfirmModal
+        open={confirmAll}
+        title={`저장하지 않은 탭이 ${dirtyCount}개 있습니다. 모두 닫을까요?`}
+        description="모두 닫으면 저장하지 않은 수정 내용이 사라지고 대시보드 탭만 남습니다."
+        confirmLabel="저장하지 않고 모두 닫기"
+        onClose={() => setConfirmAll(false)}
+        onConfirm={onCloseAll}
       />
     </>
   );

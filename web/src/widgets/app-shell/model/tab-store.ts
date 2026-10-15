@@ -6,6 +6,7 @@ import {
   MAX_TABS,
   TAB_LIMIT_MESSAGE,
   activateTab,
+  closeAllTabs,
   closeTab,
   openTab,
   restoreTabs,
@@ -28,6 +29,8 @@ interface TabStore extends TabsState {
   open: (ref: TabRef) => OpenStatus;
   activate: (id: string) => void;
   close: (id: string) => void;
+  /** Closes every tab; a home tab remains. */
+  closeAll: () => void;
   setDirty: (id: string, dirty: boolean) => void;
   setTitle: (id: string, title: string | null) => void;
 }
@@ -48,6 +51,7 @@ export const useTabStore = create<TabStore>((set, get) => ({
   },
   activate: (id) => set(activateTab(get(), id)),
   close: (id) => set(closeTab(get(), id, makeId)),
+  closeAll: () => set(closeAllTabs(makeId)),
   setDirty: (id, dirty) => set(updateTab(get(), id, { dirty })),
   setTitle: (id, title) => set(updateTab(get(), id, { title })),
 }));

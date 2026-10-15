@@ -173,6 +173,13 @@ function Workspace({ me, views }: { me: Me; views: WorkViewRegistry }) {
     [router],
   );
 
+  const closeAllTabs = useCallback(() => {
+    useTabStore.getState().closeAll();
+    scrolls.current.clear();
+    const next = getActiveTab();
+    if (next) router.replace(tabToPath(next), { scroll: false });
+  }, [router]);
+
   const goHome = useCallback(() => navigate({ route: "home", params: {} }), [navigate]);
   const counts = useMenuCounts(context.projectId, context.customerId, visibleRoutes);
   const openNotifiedRequest = useOpenNotifiedRequest(navigate);
@@ -206,6 +213,7 @@ function Workspace({ me, views }: { me: Me; views: WorkViewRegistry }) {
         projectId={context.projectId}
         onSelect={selectTab}
         onClose={closeTab}
+        onCloseAll={closeAllTabs}
         onOpen={navigate}
       />
       <main

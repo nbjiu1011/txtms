@@ -3,6 +3,7 @@ import type { TabRef } from "@/shared/config/routes";
 import {
   MAX_TABS,
   activateTab,
+  closeAllTabs,
   closeTab,
   openTab,
   restoreTabs,
@@ -106,6 +107,18 @@ describe("closeTab", () => {
   it("ignores unknown ids", () => {
     const state = openAll([home]);
     expect(closeTab(state, "nope", ids())).toBe(state);
+  });
+});
+
+describe("closeAllTabs", () => {
+  it("closes every tab and leaves a fresh, active dashboard tab", () => {
+    const makeId = ids();
+    const state = openAll([requests, req("R1"), content("R1", "C1")], makeId);
+    const next = closeAllTabs(makeId);
+    expect(next.tabs).toHaveLength(1);
+    expect(next.tabs[0].route).toBe("home");
+    expect(state.tabs.some((t) => t.id === next.tabs[0].id)).toBe(false);
+    expect(next.activeId).toBe(next.tabs[0].id);
   });
 });
 

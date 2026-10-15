@@ -74,6 +74,12 @@ export function closeTab(state: TabsState, id: string, makeId: IdFactory): TabsS
   return { tabs, activeId: next.id };
 }
 
+/** Closes every tab; like closing the last one, a fresh home tab (대시보드) remains and is active. */
+export function closeAllTabs(makeId: IdFactory): TabsState {
+  const home = createTab({ route: "home", params: {} }, makeId);
+  return { tabs: [home], activeId: home.id };
+}
+
 export function updateTab(state: TabsState, id: string, patch: Partial<Pick<WorkTab, "dirty" | "title">>): TabsState {
   let changed = false;
   const tabs = state.tabs.map((tab) => {
