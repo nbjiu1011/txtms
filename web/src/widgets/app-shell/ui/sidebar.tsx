@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode, Ref } from "react";
-import { ADMIN_MENU, OPS_MENU, ROUTES, WORK_MENU, type RouteKey } from "@/shared/config/routes";
+import { ADMIN_MENU, HELP_MENU, OPS_MENU, ROUTES, WORK_MENU, type RouteKey } from "@/shared/config/routes";
 import { BrandMark, Icon } from "@/shared/ui";
 import styles from "./sidebar.module.css";
 
@@ -22,9 +22,10 @@ const GROUPS: { title: string; routes: readonly RouteKey[]; alwaysShowTitle: boo
   { title: "업무", routes: WORK_MENU, alwaysShowTitle: true },
   { title: "고객사 관리", routes: ADMIN_MENU, alwaysShowTitle: false },
   { title: "운영 관리", routes: OPS_MENU, alwaysShowTitle: false },
+  { title: "도움말", routes: HELP_MENU, alwaysShowTitle: false },
 ];
 
-/** `aside.side` — brand and grouped menu (업무 / 고객사 관리 / 운영 관리). */
+/** `aside.side` — brand and grouped menu (업무 / 고객사 관리 / 운영 관리 / 도움말). */
 export function Sidebar({ activeRoute, visibleRoutes, counts, onNavigate, open, ref }: SidebarProps) {
   return (
     <aside ref={ref} className={styles.side} data-open={open} id="app-sidebar">

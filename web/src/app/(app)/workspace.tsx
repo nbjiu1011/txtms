@@ -8,6 +8,7 @@ import { AdminUserDetailView } from "@/views/admin-user-detail";
 import { AdminUsersView } from "@/views/admin-users";
 import { AdminVariablesView } from "@/views/admin-variables";
 import { ApprovalView } from "@/views/approval";
+import { GuideView } from "@/views/guide";
 import { ContentArchiveView } from "@/views/content-archive";
 import { DashboardView } from "@/views/dashboard";
 import { AdminNoticeDetailView, NoticeDetailView } from "@/views/notice-detail";
@@ -50,6 +51,7 @@ const VIEWS: WorkViewRegistry = {
   opsCustomer: OpsCustomerDetailView,
   opsSetup: OpsSetupView,
   opsStandards: OpsStandardsView,
+  guide: GuideView,
   profile: ProfileView,
 };
 

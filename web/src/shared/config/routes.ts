@@ -26,12 +26,13 @@ export const ROUTE_KEYS = [
   "opsCustomer",
   "opsSetup",
   "opsStandards",
+  "guide",
   "profile",
 ] as const;
 
 export type RouteKey = (typeof ROUTE_KEYS)[number];
 
-export type MenuGroup = "work" | "admin" | "ops";
+export type MenuGroup = "work" | "admin" | "ops" | "help";
 
 /** Who may open the route (evaluated against the current customer/project context). */
 export type RouteAccess = "always" | "reviewer" | "approver" | "performance" | "admin" | "ops";
@@ -161,6 +162,7 @@ export const ROUTES: Record<RouteKey, RouteDef> = {
     access: "ops",
     enabled: true,
   },
+  guide: { key: "guide", title: "사용 가이드", icon: "book", group: "help", access: "always", enabled: true },
   profile: { key: "profile", title: "내 설정", icon: null, group: null, access: "always", enabled: true },
 };
 
@@ -181,6 +183,7 @@ export const ADMIN_MENU: readonly RouteKey[] = [
   "adminNotices",
 ];
 export const OPS_MENU: readonly RouteKey[] = ["opsCustomers", "opsSetup", "opsStandards"];
+export const HELP_MENU: readonly RouteKey[] = ["guide"];
 
 export interface TabParams {
   /** Request id (`REQ-2610-121`) for `request` / `content`; numeric id for the detail routes of `ID_ROUTES`. */
@@ -211,6 +214,7 @@ const STATIC_PATHS: Partial<Record<RouteKey, string>> = {
   opsCustomers: "/ops/customers",
   opsSetup: "/ops/setup",
   opsStandards: "/ops/standards",
+  guide: "/guide",
   profile: "/profile",
 };
 

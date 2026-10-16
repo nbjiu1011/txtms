@@ -16,6 +16,8 @@ export interface TopBarProps {
   navOpen: boolean;
   onToggleNav: () => void;
   onOpenProfile: () => void;
+  /** 사용 가이드 of the active menu. */
+  onOpenGuide: () => void;
   /** Opens a notified request (switching context); resolves false when it cannot be viewed. */
   onOpenRequest: (requestId: string) => Promise<boolean>;
   onPersonaSwitched: () => void;
@@ -30,6 +32,7 @@ export function TopBar({
   navOpen,
   onToggleNav,
   onOpenProfile,
+  onOpenGuide,
   onOpenRequest,
   onPersonaSwitched,
 }: TopBarProps) {
@@ -94,6 +97,9 @@ export function TopBar({
         ) : null}
       </div>
       <div className={styles.grow} />
+      <IconButton label="이 메뉴 사용 가이드" onClick={onOpenGuide}>
+        <Icon name="book" />
+      </IconButton>
       <IconButton
         ref={setBellEl}
         label={unread ? `알림, 안 읽은 알림 ${unread}개` : "알림"}

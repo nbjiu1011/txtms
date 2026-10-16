@@ -20,7 +20,7 @@ import {
   type TabRef,
 } from "@/shared/config/routes";
 import { toast } from "@/shared/ui";
-import { ESCAPE_PRIORITY, useEscapeLayer } from "@/shared/lib";
+import { ESCAPE_PRIORITY, useEscapeLayer, useViewIntent } from "@/shared/lib";
 import { canAccessRoute, useSessionStore, type AccessContext, type Me } from "@/entities/me";
 import { MAX_TABS, TAB_LIMIT_MESSAGE, findTab, type WorkTab } from "../model/tab-model";
 import { getActiveTab, hasDirtyTab, useTabStore } from "../model/tab-store";
@@ -201,6 +201,11 @@ function Workspace({ me, views }: { me: Me; views: WorkViewRegistry }) {
         navOpen={navOpen}
         onToggleNav={() => setNavOpen((v) => !v)}
         onOpenProfile={() => navigate({ route: "profile", params: {} })}
+        onOpenGuide={() => {
+          // the guide opens on the active menu's topic (a one-shot intent read by the guide view)
+          useViewIntent.getState().request("guide", activeTab?.route ?? "home");
+          navigate({ route: "guide", params: {} });
+        }}
         onOpenRequest={openNotifiedRequest}
         onPersonaSwitched={() => {
           openHomeOnNextMount = true;

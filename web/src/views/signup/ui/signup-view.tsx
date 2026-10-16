@@ -6,7 +6,7 @@ import { AUTH_PATHS } from "@/shared/config/routes";
 import { Banner, BrandMark, Tag, toast } from "@/shared/ui";
 import { Button } from "@/shared/common";
 import { SignupForm, useSignupOptions } from "@/features/auth";
-import { ServiceFlow, SetupLane } from "./service-flow";
+import { ServiceFlow, SetupLane } from "@/widgets/service-flow";
 import styles from "./signup-view.module.css";
 
 /**
