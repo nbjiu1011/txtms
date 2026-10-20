@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect } from "@playwright/test";
 import {
+  kstDay,
   BASE,
   OUT,
   U,
@@ -27,6 +28,8 @@ import {
   submitThroughApi,
   toastSeen,
 } from "./helpers.mjs";
+
+const HOPE = kstDay(40);
 
 const FILES = "e2e/real/files";
 const { persona, step, shot, close } = await startRun("result", { permissions: ["clipboard-read", "clipboard-write"] });
@@ -73,7 +76,7 @@ await step("create; submit-check lists missing items before the confirmation", a
   await page.waitForURL(/\/requests\/REQ-/);
   id = page.url().split("/").pop();
   await m().getByLabel("제목", { exact: true }).fill(TITLE);
-  await pickDate(m().getByLabel("희망 납기"), "2026-11-30");
+  await pickDate(m().getByLabel("희망 납기"), HOPE);
   await m().getByLabel("목적").fill("완료 결과 확인");
   await m().getByLabel("배경").fill("M3 점검");
   await m().getByLabel("캠페인").fill(CAMPAIGN);
@@ -188,7 +191,7 @@ await step("후속 요청 of C2: the result row opens the content, its header wr
 });
 
 await step("complete the C2 follow-up (API) so the line has a past version", async () => {
-  await apiAs(U.requester, "PATCH", `/requests/${fuSingle}`, { hopeDueDate: "2026-11-30" });
+  await apiAs(U.requester, "PATCH", `/requests/${fuSingle}`, { hopeDueDate: HOPE });
   await submitThroughApi(fuSingle);
   expect((await approveThroughApi(fuSingle)).status).toBe("APPROVED");
 });
@@ -292,7 +295,7 @@ await step("자유입력형 uploads: FILE_UNSAFE / FILE_SCAN_FAILED / SAFE", asy
   await page.waitForURL((u) => /\/requests\/REQ-/.test(u.pathname));
   freeId = page.url().split("/").pop();
   await m().getByLabel("제목", { exact: true }).fill(`M3 첨부 반출 ${stamp}`);
-  await pickDate(m().getByLabel("희망 납기"), "2026-11-30");
+  await pickDate(m().getByLabel("희망 납기"), HOPE);
   await m().getByLabel("목적").fill("첨부 반출 확인");
   await m().getByLabel("대상 고객").fill("전체 회원");
   await m().getByLabel("배경").fill("M3 점검");
@@ -349,7 +352,7 @@ await step("자유입력형 approved (API) → ZIP export has the file and the m
 
 await step("ZIP of a seed attachment (clone of REQ-2609-107) shows the 404 message", async () => {
   const clone = await apiAs(U.requester, "POST", "/requests/REQ-2609-107/clone");
-  await apiAs(U.requester, "PATCH", `/requests/${clone.id}`, { hopeDueDate: "2026-11-30" });
+  await apiAs(U.requester, "PATCH", `/requests/${clone.id}`, { hopeDueDate: HOPE });
   const check = await apiAs(U.requester, "POST", `/requests/${clone.id}/submit-check`, {});
   if (!check.ok) throw new Error(`clone not submittable: ${check.details.join(", ")}`);
   await submitThroughApi(clone.id);
@@ -368,13 +371,14 @@ await step("ZIP of a seed attachment (clone of REQ-2609-107) shows the 404 messa
 /* ---------- nextSubmitRound after an approved recall ---------- */
 
 await step("resubmit after an approved recall announces the next round", async () => {
-  await apiAs(U.requester, "PATCH", `/requests/${fuWhole}`, { hopeDueDate: "2026-11-30" });
+  await apiAs(U.requester, "PATCH", `/requests/${fuWhole}`, { hopeDueDate: HOPE });
   await submitThroughApi(fuWhole);
   const rv = async (uid) => (await apiAs(uid, "GET", `/requests/${fuWhole}`)).rowVersion;
   await apiAs(U.lead, "POST", `/requests/${fuWhole}/assignment`, {
     reviewerIds: [U.reviewer],
     primaryReviewerId: U.reviewer,
-    dueDate: "2026-12-31",
+    dueDate: kstDay(60),
+    reason: "E2E 일정 확정",
     rowVersion: await rv(U.lead),
   });
   await apiAs(U.requester, "POST", `/requests/${fuWhole}/recall`, { reason: "일정 변경", rowVersion: await rv(U.requester) });

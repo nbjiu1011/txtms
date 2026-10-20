@@ -3294,7 +3294,7 @@ export const API_SNAPSHOT: Record<number, Record<string, unknown>> = {
           "requestId": "REQ-2609-107",
           "action": "DECIDE_RECALL",
           "label": "회수 요청 승인 또는 거절",
-          "tone": "CONFIRMING",
+          "tone": "IN_REVIEW",
           "title": "회원 약관 개정 고지문",
           "type": "FREEFORM",
           "projectName": "카드 혜택 알림",
@@ -4470,7 +4470,7 @@ export const API_SNAPSHOT: Record<number, Record<string, unknown>> = {
         {
           "requestId": "REQ-2609-103",
           "action": "APPROVE",
-          "label": "최종 승인",
+          "label": "승인 처리",
           "tone": "APPROVAL_WAITING",
           "title": "프리미엄 카드 리뉴얼 RCS",
           "type": "RCS",

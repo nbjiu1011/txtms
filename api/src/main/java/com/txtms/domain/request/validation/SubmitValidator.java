@@ -1,5 +1,6 @@
 package com.txtms.domain.request.validation;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -23,6 +24,8 @@ import tools.jackson.databind.JsonNode;
 public final class SubmitValidator {
 
     public static final String SUMMARY = "검수를 요청하려면 다음 항목을 채우세요";
+    /** A hope due date must not lie in the past (KST, today allowed; QA_002). */
+    public static final String HOPE_DUE_PAST = "희망 납기는 오늘이나 그 이후 날짜로 지정하세요";
 
     /** Attachment limits used by the rules. */
     public record Limits(int filesMax, long filesTotalBytesMax) {
@@ -36,7 +39,9 @@ public final class SubmitValidator {
             Set<String> templateCodes,
             /** Active, not deleted variables of the project: key → current value. */
             Map<String, String> variables,
-            List<ContentInput> contents) {
+            List<ContentInput> contents,
+            /** KST today for the hope due date check; null skips it (final check on completion). */
+            LocalDate today) {
     }
 
     public record ContentInput(String key, String title, JsonNode payload, List<FileInput> files) {
@@ -71,6 +76,10 @@ public final class SubmitValidator {
         requireText(info.title(), "title", "제목", list, fields);
         requireText(info.hopeDueDate() == null ? null : info.hopeDueDate().toString(), "hopeDueDate", "희망 납기",
                 list, fields);
+        if (in.today() != null && info.hopeDueDate() != null && info.hopeDueDate().isBefore(in.today())) {
+            fields.add(new ErrorResponse.FieldErrorItem("hopeDueDate", HOPE_DUE_PAST));
+            list.add("요청 정보: 희망 납기(지난 날짜)");
+        }
         requireText(info.purpose(), "purpose", "목적", list, fields);
         requireText(info.target(), "target", "대상 고객", list, fields);
         requireText(info.background(), "background", "배경", list, fields);

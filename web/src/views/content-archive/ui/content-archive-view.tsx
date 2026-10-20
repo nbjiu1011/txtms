@@ -22,7 +22,7 @@ const DESCRIPTION =
  * when the filters or the project change).
  */
 export function ContentArchiveView({ me, context, openTab }: WorkViewProps) {
-  const { projectId, customerId } = context;
+  const { projectId, customerId, customer } = context;
   const [filters, setFilters] = useState<ArchiveFilters>(EMPTY_ARCHIVE_FILTERS);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const onFilters = useCallback((next: ArchiveFilters) => setFilters(next), []);
@@ -71,7 +71,12 @@ export function ContentArchiveView({ me, context, openTab }: WorkViewProps) {
   return (
     <Page>
       <PageHeader title="콘텐츠" description={DESCRIPTION} />
-      <ArchiveFilterBar value={filters} onChange={onFilters} campaigns={campaigns.data ?? []} />
+      <ArchiveFilterBar
+        value={filters}
+        onChange={onFilters}
+        campaigns={campaigns.data ?? []}
+        approvalEnabled={customer?.approvalEnabled ?? null}
+      />
       <Panel aria-busy={list.isFetching}>
         {list.isError ? (
           <Empty

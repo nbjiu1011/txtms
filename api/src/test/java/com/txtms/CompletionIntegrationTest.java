@@ -85,6 +85,7 @@ class CompletionIntegrationTest extends IntegrationTestBase {
         body.put("reviewerIds", reviewers);
         body.put("primaryReviewerId", primary);
         body.put("dueDate", "2026-12-15");
+        body.put("reason", "일정 조정");
         body.put("rowVersion", rowVersion(lead, id));
         return expect(200, lead, post("/api/requests/" + id + "/assignment"), body);
     }

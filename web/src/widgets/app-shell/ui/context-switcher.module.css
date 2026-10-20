@@ -1,0 +1,36 @@
+/* 고객사 / 프로젝트 above the menu: the menus follow this selection */
+.ctx {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.field span {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--faint);
+}
+.field select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--r-sm);
+  padding: 6px 8px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.field select:hover {
+  border-color: var(--line2);
+}
+.approval {
+  align-self: flex-start;
+}

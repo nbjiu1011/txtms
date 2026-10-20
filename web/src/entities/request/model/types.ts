@@ -378,6 +378,8 @@ export interface AssignBody {
   /** KST date `YYYY-MM-DD`. */
   dueDate: string;
   urgency: Urgency | null;
+  /** Required when the due date differs from the hope due date or the urgency changes (QA_006). */
+  reason?: string;
 }
 
 export interface ChangeAssignmentBody {

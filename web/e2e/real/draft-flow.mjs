@@ -7,7 +7,9 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, expect } from "@playwright/test";
-import { pick, pickDate, reportConsole, selectValueIs, watchConsole } from "./helpers.mjs";
+import { kstDay, pick, pickDate, reportConsole, selectValueIs, watchConsole } from "./helpers.mjs";
+
+const HOPE = kstDay(10);
 
 const BASE = process.env.BASE ?? "http://localhost:4246";
 const FILES = process.env.FILES ?? "e2e/real/files";
@@ -76,8 +78,8 @@ await step("submit with missing fields lists them", async () => {
 });
 
 await step("fix info", async () => {
-  await pickDate(main.getByLabel("희망 납기"), "2026-10-30");
-  await expect(main.getByLabel("희망 납기")).toHaveAttribute("data-value", "2026-10-30");
+  await pickDate(main.getByLabel("희망 납기"), HOPE);
+  await expect(main.getByLabel("희망 납기")).toHaveAttribute("data-value", HOPE);
   await main.getByLabel("대상 고객").fill("카드 보유 고객");
   await main.getByLabel("배경").fill("M1 점검용 배경");
   await saved();

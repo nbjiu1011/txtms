@@ -135,6 +135,12 @@ export function RequestHeader(props: RequestHeaderProps) {
             )}
           </b>
         </span>
+        {r.bundle?.status === "APPROVED" ? (
+          // who approved, next to who reviewed (QA_008): the approver fixed the completion bundle
+          <span>
+            승인자<b>{users.name(r.bundle.completedBy)}</b>
+          </span>
+        ) : null}
         <span>
           희망 납기<b>{formatDate(r.hopeDueDate)}</b>
         </span>

@@ -7,6 +7,7 @@
  */
 import { expect } from "@playwright/test";
 import {
+  kstDay,
   BASE,
   dialog,
   log,
@@ -38,7 +39,7 @@ await step("u1 creates and submits a request", async () => {
   id = u1.url().split("/").pop();
   const m = main(u1);
   await m.getByLabel("제목").fill(TITLE);
-  await pickDate(m.getByLabel("희망 납기"), "2026-10-30");
+  await pickDate(m.getByLabel("희망 납기"), kstDay(10));
   await m.getByLabel("목적").fill("검수 흐름 확인");
   await m.getByLabel("대상 고객").fill("카드 보유 고객");
   await m.getByLabel("배경").fill("M2 점검");
@@ -231,6 +232,8 @@ await step("u3 assigns again from the request header (박지훈 primary + 이도
   for (const n of ["박지훈", "이도현"]) await d.getByRole("checkbox", { name: new RegExp(n) }).check();
   await d.getByRole("radio", { name: "박지훈", exact: true }).click();
   await pick(d.getByLabel("긴급도"), "URGENT");
+  // a changed urgency (or due date) needs 변경 사유 (QA_006)
+  await d.getByLabel(/변경 사유/).fill("긴급 캠페인으로 앞당김");
   await d.getByRole("button", { name: "배정", exact: true }).click();
   await status(u3, "검수 중");
 });

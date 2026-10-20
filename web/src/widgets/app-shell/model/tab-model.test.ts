@@ -134,9 +134,14 @@ describe("updateTab", () => {
 });
 
 describe("persistence", () => {
-  it("serialises route + params only", () => {
-    const state = updateTab(openAll([home, req("R1")]), "t2", { dirty: true, title: "x" });
-    expect(serializeTabs(state)).toEqual([home, req("R1")]);
+  it("serialises route + params and the last title (never the dirty flag)", () => {
+    const state = updateTab(openAll([home, req("R1")]), "t2", { dirty: true, title: "10월 혜택" });
+    expect(serializeTabs(state)).toEqual([home, { ...req("R1"), title: "10월 혜택" }]);
+  });
+
+  it("restores the stored titles, so a hidden tab keeps its name after a reload (QA_003)", () => {
+    const restored = restoreTabs([home, { ...req("R1"), title: "10월 혜택" }, { ...req("R2"), title: 3 }], ids());
+    expect(restored.tabs.map((t) => t.title)).toEqual([null, "10월 혜택", null]);
   });
 
   it("restores at most 10 valid, unique refs", () => {

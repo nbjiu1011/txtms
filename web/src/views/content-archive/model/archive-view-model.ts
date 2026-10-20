@@ -15,6 +15,12 @@ export const EMPTY_ARCHIVE_FILTERS: ArchiveFilters = { q: "", type: "", campaign
 /** Status filter choices: 검수 완료 / 승인 완료. */
 export const ARCHIVE_STATUS_OPTIONS: readonly FinalStatus[] = ["REVIEW_COMPLETED", "APPROVED"];
 
+/** The final state of the customer's flow only (QA_008): 승인 완료 with approval, 검수 완료 without; both if unknown. */
+export function archiveStatusOptions(approvalEnabled: boolean | null): FinalStatus[] {
+  if (approvalEnabled === null) return [...ARCHIVE_STATUS_OPTIONS];
+  return [approvalEnabled ? "APPROVED" : "REVIEW_COMPLETED"];
+}
+
 /** Query of `GET /api/archive/contents` (blank filters are left out; the page is added by the list). */
 export function archiveFiltersToParams(projectId: number, f: ArchiveFilters): Omit<ArchiveListParams, "page"> {
   const q = f.q.trim();

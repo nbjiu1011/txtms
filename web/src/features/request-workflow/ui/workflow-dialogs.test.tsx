@@ -63,15 +63,24 @@ describe("AssignDialog", () => {
     // 확정 납기 is a calendar field (required: no 지우기)
     const due = within(dialog).getByLabelText("확정 납기");
     expect(due.getAttribute("data-value")).toBe("2026-10-10");
-    pickDate(due, "2026-10-12");
-    expect(due.getAttribute("data-value")).toBe("2026-10-12");
+    // only today (KST) or later can be picked (QA_002); a day in the past is disabled
+    fireEvent.click(due);
+    expect((document.querySelector('[data-day="2026-10-09"]') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(due);
+    pickDate(due, "2030-01-15");
+    expect(due.getAttribute("data-value")).toBe("2030-01-15");
+    // off the requester's date and urgency: 변경 사유 appears and is required (QA_006)
+    fireEvent.click(within(dialog).getByRole("button", { name: "배정" }));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith("변경 사유을(를) 입력하세요"));
+    fireEvent.change(within(dialog).getByLabelText(/변경 사유/), { target: { value: "검수 물량이 많아 연장" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "배정" }));
     await waitFor(() => expect(common.onDone).toHaveBeenCalled());
     expect(assign).toHaveBeenCalledWith(waiting.id, 9, {
       reviewerIds: [2, 6],
       primaryReviewerId: 2,
-      dueDate: "2026-10-12",
+      dueDate: "2030-01-15",
       urgency: "URGENT",
+      reason: "검수 물량이 많아 연장",
     });
   });
 

@@ -93,6 +93,9 @@ class DashboardIntegrationTest extends IntegrationTestBase {
         JsonNode choi = getJson(login(CHOI_APPROVER), "/api/projects/" + p1 + "/dashboard");
         assertThat(kpi(choi, "APPROVAL_PENDING").path("count").asInt()).isEqualTo(1);
         assertThat(choi.path("todos").get(0).path("action").asString()).isEqualTo("APPROVE");
+        // the badge tone is the request's status; the label says what to do (QA_007)
+        assertThat(choi.path("todos").get(0).path("tone").asString()).isEqualTo("APPROVAL_WAITING");
+        assertThat(choi.path("todos").get(0).path("label").asString()).isEqualTo("승인 처리");
     }
 
     @Test

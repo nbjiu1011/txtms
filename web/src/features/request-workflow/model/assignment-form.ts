@@ -10,7 +10,7 @@ export interface AssignmentForm {
   /** KST date `YYYY-MM-DD` (assign only). */
   dueDate: string;
   urgency: Urgency;
-  /** change only */
+  /** change; assign when the schedule moves off the requester's (QA_006) */
   reason: string;
   handover: string;
 }
@@ -53,6 +53,17 @@ export function toggleReviewer(
   return normalizePrimary({ ...form, reviewerIds: ordered });
 }
 
+/** What the requester asked for: the hope due date and the urgency before assignment. */
+export type RequestedSchedule = Pick<RequestDetail, "hopeDueDate" | "urgency">;
+
+/**
+ * The confirmed due date or the urgency differs from the requester's: assigning then needs 변경 사유, like a later
+ * 납기·긴급도 변경 (QA_006).
+ */
+export function scheduleOffRequest(form: Pick<AssignmentForm, "dueDate" | "urgency">, requested: RequestedSchedule): boolean {
+  return form.dueDate !== (requested.hopeDueDate ?? "") || form.urgency !== requested.urgency;
+}
+
 const sameSet = (a: readonly number[], b: readonly number[]) =>
   a.length === b.length && a.every((id) => b.includes(id));
 
@@ -63,12 +74,13 @@ const sameSet = (a: readonly number[], b: readonly number[]) =>
 export function validateAssignment(
   form: AssignmentForm,
   mode: AssignmentMode,
-  current: Pick<RequestDetail, "reviewerIds" | "primaryReviewerId">,
+  current: Pick<RequestDetail, "reviewerIds" | "primaryReviewerId"> & RequestedSchedule,
 ): string | null {
   if (form.reviewerIds.length === 0) return "검수자를 한 명 이상 고르세요";
   if (form.primaryId === null || !form.reviewerIds.includes(form.primaryId)) return "주담당 검수자를 지정하세요";
   if (mode === "assign") {
     if (!form.dueDate) return "확정 납기를 입력하세요";
+    if (scheduleOffRequest(form, current) && !form.reason.trim()) return "변경 사유을(를) 입력하세요";
     return null;
   }
   if (!form.reason.trim()) return "변경 사유을(를) 입력하세요";
@@ -79,13 +91,15 @@ export function validateAssignment(
   return null;
 }
 
-export function toAssignBody(form: AssignmentForm): AssignBody {
-  return {
+export function toAssignBody(form: AssignmentForm, requested: RequestedSchedule): AssignBody {
+  const body: AssignBody = {
     reviewerIds: form.reviewerIds,
     primaryReviewerId: form.primaryId,
     dueDate: form.dueDate,
     urgency: form.urgency,
   };
+  if (scheduleOffRequest(form, requested)) body.reason = form.reason.trim();
+  return body;
 }
 
 export function toChangeBody(form: AssignmentForm): ChangeAssignmentBody {

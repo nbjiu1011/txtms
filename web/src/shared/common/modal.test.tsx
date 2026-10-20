@@ -126,4 +126,16 @@ describe("Modal", () => {
     await user.click(screen.getByRole("button", { name: "계속 편집" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("stays within 90vh and scrolls its body, keeping the title and buttons in view (QA_005)", async () => {
+    render(<Harness withInput={false} />);
+    await userEvent.click(screen.getByRole("button", { name: "열기" }));
+    const dialog = await screen.findByRole("dialog", { name: "비밀번호 재설정" });
+    expect(dialog.className).toContain("max-h-[90vh]");
+    const body = dialog.querySelector("[data-modal-body]") as HTMLElement;
+    expect(body.className).toContain("overflow-auto");
+    expect(body.className).toContain("min-h-0");
+    expect(body.className).toContain("flex-1");
+    expect(screen.getByRole("button", { name: "확인" }).parentElement?.className).toContain("shrink-0");
+  });
 });

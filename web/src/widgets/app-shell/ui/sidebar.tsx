@@ -3,6 +3,8 @@
 import type { ReactNode, Ref } from "react";
 import { ADMIN_MENU, HELP_MENU, OPS_MENU, ROUTES, WORK_MENU, type RouteKey } from "@/shared/config/routes";
 import { BrandMark, Icon } from "@/shared/ui";
+import type { WorkContext } from "../model/use-work-context";
+import { ContextSwitcher } from "./context-switcher";
 import styles from "./sidebar.module.css";
 
 export interface SidebarProps {
@@ -13,6 +15,8 @@ export interface SidebarProps {
   /** Badge counts per menu (0/undefined hides the badge). */
   counts?: Partial<Record<RouteKey, number>>;
   onNavigate: (route: RouteKey) => void;
+  /** Customer/project the menus follow (selected above the menu). */
+  context: WorkContext;
   /** Mobile (≤860px) off-canvas state. */
   open: boolean;
   ref?: Ref<HTMLElement>;
@@ -25,14 +29,15 @@ const GROUPS: { title: string; routes: readonly RouteKey[]; alwaysShowTitle: boo
   { title: "도움말", routes: HELP_MENU, alwaysShowTitle: false },
 ];
 
-/** `aside.side` — brand and grouped menu (업무 / 고객사 관리 / 운영 관리 / 도움말). */
-export function Sidebar({ activeRoute, visibleRoutes, counts, onNavigate, open, ref }: SidebarProps) {
+/** `aside.side` — brand, the customer/project the menus follow, and the grouped menu (업무 / 고객사 관리 / 운영 관리 / 도움말). */
+export function Sidebar({ activeRoute, visibleRoutes, counts, onNavigate, context, open, ref }: SidebarProps) {
   return (
     <aside ref={ref} className={styles.side} data-open={open} id="app-sidebar">
       <div className={styles.brand}>
         <BrandMark />
         <b>TMS</b>
       </div>
+      <ContextSwitcher context={context} />
       <nav className={styles.nav} aria-label="주 메뉴">
         {GROUPS.map((group) => {
           const items = group.routes.filter((route) => visibleRoutes.has(route));

@@ -10,7 +10,7 @@ import { requestKeys, type RequestSummary } from "@/entities/request";
 import type { UserSummary } from "@/entities/user";
 import type { WorkViewProps } from "@/widgets/app-shell";
 import { RequestListView } from "./request-list-view";
-import { chooseValue } from "@/shared/common/testing";
+import { chooseValue, optionLabels } from "@/shared/common/testing";
 
 type Query = Record<string, unknown>;
 
@@ -120,5 +120,22 @@ describe("RequestListView paging", () => {
     expect(await screen.findByText("2 / 2")).toBeTruthy();
     expect(await screen.findByText("테스트 요청 40")).toBeTruthy();
     expect(screen.queryByText("테스트 요청 41")).toBeNull();
+  });
+});
+
+describe("RequestListView status filter (QA_008)", () => {
+  it("offers the states of an approval customer; 작성 중 only to requesters", async () => {
+    fakeServer(1);
+    setup(); // 김서연: requester of project 1, 한빛카드 uses the approval step
+    expect(await screen.findByText("테스트 요청 1")).toBeTruthy();
+    expect(optionLabels(screen.getByLabelText("요청 상태"))).toEqual([
+      "전체",
+      "작성 중",
+      "배정 대기",
+      "검수 중",
+      "확인 요청",
+      "승인 대기",
+      "승인 완료",
+    ]);
   });
 });

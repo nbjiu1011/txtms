@@ -91,6 +91,7 @@ class ReviewWorkflowIntegrationTest extends IntegrationTestBase {
         body.put("primaryReviewerId", primary);
         body.put("dueDate", "2026-12-15");
         body.put("urgency", "URGENT");
+        body.put("reason", "일정 조정");
         body.put("rowVersion", rowVersion(lead, id));
         return expect(200, lead, post("/api/requests/" + id + "/assignment"), body);
     }
@@ -188,7 +189,7 @@ class ReviewWorkflowIntegrationTest extends IntegrationTestBase {
         assertThat(strings(assigned.path("allowedActions"))).contains("CHANGE_ASSIGNMENT", "UNLOCK", "EDIT_DUE",
                 "REVIEW", "EDIT_CONTENT");
         assertThat(last(id, "납기 변경").path("detail").asString())
-                .isEqualTo("확정 납기 2026-12-20 → 2026-12-15, 긴급도 보통 → 긴급 (배정 시 확정)");
+                .isEqualTo("확정 납기 2026-12-20 → 2026-12-15, 긴급도 보통 → 긴급 (배정 시 확정)\n사유: 일정 조정");
         assertThat(last(id, "검수자 배정").path("detail").asString()).isEqualTo("사용자 rev, 사용자 lead 배정, 주담당 사용자 rev");
         assertThat(recipients(id, "검수 시나리오: ")).containsExactlyInAnyOrder(reqId, revId);
         assertThat(strings(getJson(rev, "/api/requests/" + id).path("allowedActions")))

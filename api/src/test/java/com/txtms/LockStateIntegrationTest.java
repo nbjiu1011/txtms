@@ -39,6 +39,7 @@ class LockStateIntegrationTest extends IntegrationTestBase {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("reviewerIds", List.of(reviewer));
         body.put("dueDate", "2026-12-15");
+        body.put("reason", "일정 조정");
         body.put("rowVersion", rowVersion(lead, id));
         expect(200, lead, post("/api/requests/" + id + "/assignment"), body);
         return id;

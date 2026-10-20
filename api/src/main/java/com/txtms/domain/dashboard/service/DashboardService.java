@@ -161,24 +161,24 @@ public class DashboardService {
         for (ScopedRequest s : inProject) {
             Set<RequestAction> allowed = policy.allowedActions(actor, s.project(), s.facts());
             if (allowed.contains(RequestAction.ANSWER)) {
-                todos.add(todo(s, RequestAction.ANSWER, "확인 요청에 답변", RequestStatus.CONFIRMING, now));
+                todos.add(todo(s, RequestAction.ANSWER, "확인 요청에 답변", now));
             }
             if (allowed.contains(RequestAction.DECIDE_RECALL)) {
-                todos.add(todo(s, RequestAction.DECIDE_RECALL, "회수 요청 승인 또는 거절", RequestStatus.CONFIRMING, now));
+                todos.add(todo(s, RequestAction.DECIDE_RECALL, "회수 요청 승인 또는 거절", now));
             }
             if (allowed.contains(RequestAction.ASSIGN)) {
-                todos.add(todo(s, RequestAction.ASSIGN, "검수자 배정", RequestStatus.WAITING, now));
+                todos.add(todo(s, RequestAction.ASSIGN, "검수자 배정", now));
             }
             if (allowed.contains(RequestAction.COMPLETE)) {
-                todos.add(todo(s, RequestAction.COMPLETE, "검수 완료 처리 (주담당)", RequestStatus.IN_REVIEW, now));
+                todos.add(todo(s, RequestAction.COMPLETE, "검수 완료 처리 (주담당)", now));
             } else if (allowed.contains(RequestAction.REVIEW) && !s.facts().recallPending()) {
-                todos.add(todo(s, RequestAction.REVIEW, "검수 진행", RequestStatus.IN_REVIEW, now));
+                todos.add(todo(s, RequestAction.REVIEW, "검수 진행", now));
             }
             if (allowed.contains(RequestAction.APPROVE)) {
-                todos.add(todo(s, RequestAction.APPROVE, "최종 승인", RequestStatus.APPROVAL_WAITING, now));
+                todos.add(todo(s, RequestAction.APPROVE, "승인 처리", now));
             }
             if (s.request().getStatus() == RequestStatus.DRAFT && s.facts().requester(actor.userId())) {
-                todos.add(todo(s, RequestAction.EDIT_REQUEST, "작성 이어하기", RequestStatus.DRAFT, now));
+                todos.add(todo(s, RequestAction.EDIT_REQUEST, "작성 이어하기", now));
             }
             if (todos.size() >= TODO_LIMIT) {
                 break;
@@ -187,8 +187,13 @@ public class DashboardService {
         return todos.size() > TODO_LIMIT ? List.copyOf(todos.subList(0, TODO_LIMIT)) : todos;
     }
 
-    private Todo todo(ScopedRequest s, RequestAction action, String label, RequestStatus tone, Instant now) {
-        return new Todo(s.request().getId(), action, label, tone, s.request().getTitle(), s.request().getType(),
+    /**
+     * A thing to do on a request. {@code tone} is the request's own status, so the dashboard badge reads like every
+     * other status badge (QA_007); {@code label} says what to do.
+     */
+    private Todo todo(ScopedRequest s, RequestAction action, String label, Instant now) {
+        return new Todo(s.request().getId(), action, label, s.request().getStatus(), s.request().getTitle(),
+                s.request().getType(),
                 s.project().projectName(), s.request().getDueDate(), policy.overdue(s.facts(), now),
                 policy.dueSoon(s.project(), s.facts(), now));
     }

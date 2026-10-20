@@ -32,7 +32,7 @@ class SubmitValidatorTest {
     private static final Map<String, String> VARS = Map.of("customer_name", "홍길동", "event_url", "https://a.kr/e");
 
     private Input input(ContentType type, RequestInfo info, List<ContentInput> contents) {
-        return new Input(info, type, true, true, Set.of("HB_POINT_01"), VARS, contents);
+        return new Input(info, type, true, true, Set.of("HB_POINT_01"), VARS, contents, null);
     }
 
     private ContentInput content(String key, String payload, FileInput... files) {
@@ -66,7 +66,7 @@ class SubmitValidatorTest {
     void requestInformationAndTypeAndProjectRules() {
         RequestInfo empty = new RequestInfo(" ", null, "", null, "", null, Urgency.NORMAL);
         SubmitValidator.Result r = validator.validate(new Input(empty, ContentType.FREEFORM, false, false, Set.of(),
-                Map.of(), List.of()));
+                Map.of(), List.of(), null));
         assertThat(r.details()).containsExactly("요청 정보: 제목", "요청 정보: 희망 납기", "요청 정보: 목적", "요청 정보: 대상 고객",
                 "요청 정보: 배경", "요청 정보: 유형", "콘텐츠가 1건 이상 필요합니다", "사용 중인 프로젝트에서 검수를 요청하세요");
         assertThat(r.fieldErrors()).extracting(f -> f.field() + "=" + f.message()).containsExactly(
@@ -189,5 +189,22 @@ class SubmitValidatorTest {
                 + "\"optOut\":false}")).isEmpty();
         assertThat(details(ContentType.SMS, "{\"sender\":\"홍보팀 담당자 02-000\",\"body\":\"안내\","
                 + "\"customerCenter\":false,\"optOut\":false}")).isEmpty();
+    }
+
+    @Test
+    void aHopeDueDateInThePastIsRefusedOnSubmission() {
+        java.time.LocalDate today = java.time.LocalDate.of(2026, 10, 19);
+        RequestInfo past = new RequestInfo("제목", today.minusDays(14), "목적", "대상", "배경", null, Urgency.NORMAL);
+        SubmitValidator.Result r = validator.validate(new Input(past, ContentType.FREEFORM, true, true, Set.of(),
+                Map.of(), List.of(), today));
+        assertThat(r.details()).contains("요청 정보: 희망 납기(지난 날짜)");
+        assertThat(r.fieldErrors()).extracting(f -> f.field() + "=" + f.message())
+                .contains("hopeDueDate=희망 납기는 오늘이나 그 이후 날짜로 지정하세요");
+        // today itself is fine; the final check on completion (no today) skips the rule
+        RequestInfo onToday = new RequestInfo("제목", today, "목적", "대상", "배경", null, Urgency.NORMAL);
+        assertThat(validator.validate(new Input(onToday, ContentType.FREEFORM, true, true, Set.of(), Map.of(),
+                List.of(), today)).details()).doesNotContain("요청 정보: 희망 납기(지난 날짜)");
+        assertThat(validator.validate(new Input(past, ContentType.FREEFORM, true, true, Set.of(), Map.of(),
+                List.of(), null)).details()).doesNotContain("요청 정보: 희망 납기(지난 날짜)");
     }
 }

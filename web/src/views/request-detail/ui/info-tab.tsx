@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useId } from "react";
 import { formatDate } from "@/shared/lib";
 import { KeyValueList, Panel, PanelBody, PanelHeader, SaveIndicator } from "@/shared/ui";
-import { Button, DatePicker, Field, Input, Select, Textarea } from "@/shared/common";
+import { Button, DatePicker, Field, Input, Select, Textarea, todayValue } from "@/shared/common";
 import {
   CONTENT_TYPE_LABEL,
   RequestStatusChip,
@@ -168,7 +168,7 @@ interface HopeDueFieldProps {
   onChange: (e: { target: { value: string } }) => void;
 }
 
-/** 희망 납기: required date with a calendar (read-only outside the draft's editing). */
+/** 희망 납기: required date with a calendar from today (KST) on (read-only outside the draft's editing). */
 function HopeDueField({ onChange, ...rest }: HopeDueFieldProps) {
-  return <DatePicker required {...rest} onChange={(value) => onChange({ target: { value } })} />;
+  return <DatePicker required min={todayValue()} {...rest} onChange={(value) => onChange({ target: { value } })} />;
 }

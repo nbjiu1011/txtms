@@ -45,6 +45,11 @@ export function today(now: number = Date.now()): Day {
   return parseDay(kstDateKey(now)) as Day;
 }
 
+/** Today in KST as a field value (`YYYY-MM-DD`), e.g. the `min` of a due date that may not lie in the past. */
+export function todayValue(now: number = Date.now()): string {
+  return formatDay(today(now));
+}
+
 export function weekday(d: Day): number {
   return new Date(d.year, d.month - 1, d.day).getDay();
 }

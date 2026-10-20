@@ -93,7 +93,7 @@ export function Modal({
       }}
     >
       <Dialog.Portal>
-        {/* The scrim scrolls a modal taller than the viewport; a pointer down on it closes the modal. */}
+        {/* At most 90vh tall: the header and footer stay, the body scrolls (QA_005). A pointer down on the scrim closes it. */}
         <Dialog.Overlay className="fixed inset-0 z-50 grid place-items-center bg-(--scrim) p-5">
           <Dialog.Content
             ref={contentRef}
@@ -113,11 +113,11 @@ export function Modal({
               if (opener && document.contains(opener)) opener.focus();
             }}
             className={cn(
-              "flex max-h-[calc(100%-20px)] w-[min(560px,100%)] flex-col rounded-lg bg-surface shadow-pop outline-none",
+              "flex max-h-[90vh] w-[min(560px,100%)] flex-col rounded-lg bg-surface shadow-pop outline-none",
               size === "lg" && "w-[min(900px,100%)]",
             )}
           >
-            <div className="flex items-start gap-2.5 px-[22px] pt-[18px] pb-1.5">
+            <div className="flex shrink-0 items-start gap-2.5 px-[22px] pt-[18px] pb-1.5">
               <div className="flex-1">
                 <Dialog.Title className="m-0 flex-1 text-[18px] font-semibold">{title}</Dialog.Title>
                 {description ? (
@@ -128,10 +128,10 @@ export function Modal({
                 <Icon name="x" />
               </IconButton>
             </div>
-            <div className="overflow-auto px-[22px] py-3.5" data-modal-body="">
+            <div className="min-h-0 flex-1 overflow-auto overscroll-contain px-[22px] py-3.5" data-modal-body="">
               {children}
             </div>
-            <div className="flex justify-end gap-2 border-t border-line px-[22px] pt-3.5 pb-[18px]">
+            <div className="flex shrink-0 justify-end gap-2 border-t border-line px-[22px] pt-3.5 pb-[18px]">
               {foot}
               <span className="flex-1" />
               <Button variant="ghost" onClick={onClose}>

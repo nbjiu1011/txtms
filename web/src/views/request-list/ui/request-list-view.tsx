@@ -15,6 +15,7 @@ import {
 import { useUserDirectory, type UserSummary } from "@/entities/user";
 import { NewRequestButton } from "@/features/request-create";
 import { ensureTabRoom, type WorkViewProps } from "@/widgets/app-shell";
+import { statusFilterOptions } from "../model/status-options";
 import { RequestFilterBar } from "./request-filters";
 import { RequestTable } from "./request-table";
 
@@ -26,10 +27,20 @@ const OPERATOR_NO_CONTENT =
  * (server paging; back to the first page when the filters or the project change).
  */
 export function RequestListView({ me, context, openTab }: WorkViewProps) {
-  const { projectId, customerId, project } = context;
-  const [filters, setFilters] = useState<RequestFilters>(EMPTY_REQUEST_FILTERS);
+  const { projectId, customerId, project, customer } = context;
+  const [chosen, setFilters] = useState<RequestFilters>(EMPTY_REQUEST_FILTERS);
   const onFilters = useCallback((next: RequestFilters) => setFilters(next), []);
   const roles = projectRoles(me, projectId);
+  const statuses = statusFilterOptions({
+    requester: roles.includes("REQUESTER"),
+    approvalEnabled: customer?.approvalEnabled ?? null,
+  });
+  // a status that this project/customer does not offer (after switching) filters nothing
+  const status = chosen.status && statuses.includes(chosen.status) ? chosen.status : "";
+  const filters = useMemo<RequestFilters>(
+    () => (chosen.status === status ? chosen : { ...chosen, status }),
+    [chosen, status],
+  );
   const allowed = roles.length > 0 || isCustomerAdmin(me, customerId);
   const users = useUserDirectory(customerId);
   const [page, setPage] = useListPage(JSON.stringify([projectId, filters]));
@@ -80,7 +91,7 @@ export function RequestListView({ me, context, openTab }: WorkViewProps) {
           ) : undefined
         }
       />
-      <RequestFilterBar value={filters} onChange={onFilters} lead={lead} reviewers={reviewers} />
+      <RequestFilterBar value={filters} onChange={onFilters} lead={lead} reviewers={reviewers} statuses={statuses} />
       <Panel aria-busy={list.isFetching}>
         {list.isError ? (
           <Empty

@@ -3,6 +3,7 @@ import type { ArchiveLine } from "@/entities/request";
 import {
   EMPTY_ARCHIVE_FILTERS,
   archiveFiltersToParams,
+  archiveStatusOptions,
   canCopyLine,
   lineHistoryCount,
   lineToggleLabel,
@@ -87,5 +88,13 @@ describe("line texts", () => {
     const withFile = archiveLine();
     withFile.latest.fileNames = ["약관.pdf"];
     expect(canCopyLine(withFile)).toBe(false);
+  });
+});
+
+describe("archiveStatusOptions (QA_008)", () => {
+  it("offers the final state of the customer's flow", () => {
+    expect(archiveStatusOptions(true)).toEqual(["APPROVED"]);
+    expect(archiveStatusOptions(false)).toEqual(["REVIEW_COMPLETED"]);
+    expect(archiveStatusOptions(null)).toEqual(["REVIEW_COMPLETED", "APPROVED"]);
   });
 });

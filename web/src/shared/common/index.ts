@@ -24,7 +24,7 @@ export { DataTable, RowLink } from "./data-table";
 export type { DataTableColumn, DataTablePage, DataTableProps } from "./data-table";
 export { DatePicker, DateRangePicker } from "./date-picker";
 export type { DatePickerProps, DateRangePickerProps } from "./date-picker";
-export { RANGE_PRESETS, dayLabel, rangeLabel } from "./calendar";
+export { RANGE_PRESETS, dayLabel, rangeLabel, todayValue } from "./calendar";
 export type { DayRange } from "./calendar";
 export { ConfirmModal } from "./confirm-modal";
 export type { ConfirmModalProps } from "./confirm-modal";

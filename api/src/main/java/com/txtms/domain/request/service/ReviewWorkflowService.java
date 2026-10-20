@@ -41,6 +41,7 @@ import com.txtms.domain.user.entity.User;
 import com.txtms.domain.user.service.UserService;
 import com.txtms.global.audit.AuditLogService;
 import com.txtms.global.config.AppProperties;
+import com.txtms.global.common.Kst;
 import com.txtms.global.exception.BusinessException;
 import com.txtms.global.exception.ErrorCode;
 import com.txtms.global.exception.ErrorResponse;
@@ -54,6 +55,9 @@ import com.txtms.global.security.AuthUser;
 @Service
 @Transactional
 public class ReviewWorkflowService {
+
+    /** A confirmed due date must not lie in the past (KST, today allowed; QA_002). */
+    static final String DUE_PAST = "확정 납기는 오늘이나 그 이후 날짜로 지정하세요";
 
     private final RequestWriteSupport support;
     private final ContentLockService locks;
@@ -89,29 +93,43 @@ public class ReviewWorkflowService {
 
     /**
      * WAITING → IN_REVIEW by the lead reviewer: reviewers (active reviewers of the project, not the requester),
-     * primary among them (automatic with one reviewer), confirmed due date and urgency. A changed due date or
-     * urgency is logged with both values as {@code 납기 변경}; the hope due date is kept.
+     * primary among them (automatic with one reviewer), confirmed due date and urgency. A confirmed due date other
+     * than the hope due date, or a changed urgency, needs a reason (QA_006). A changed due date or urgency is logged
+     * with both values (and the reason) as {@code 납기 변경}; the hope due date is kept.
      */
     public RequestDetail assign(AuthUser auth, String id, AssignmentBody body) {
         Ctx ctx = support.lock(auth, id);
         support.require(ctx, RequestAction.ASSIGN);
-        AssignmentBody b = body == null ? new AssignmentBody(null, null, null, null, null) : body;
+        AssignmentBody b = body == null ? new AssignmentBody(null, null, null, null, null, null) : body;
         support.checkRowVersion(ctx, b.rowVersion(), true);
         List<Long> reviewers = reviewerSelection(ctx, b.reviewerIds());
         Long primary = primaryOf(reviewers, b.primaryReviewerId());
         if (b.dueDate() == null) {
             throw BusinessException.validation("dueDate", "확정 납기를 입력하세요");
         }
+        Instant now = support.now();
+        if (Kst.beforeToday(b.dueDate(), now)) {
+            throw BusinessException.validation("dueDate", DUE_PAST);
+        }
         Request r = ctx.request();
         LocalDate dueBefore = r.getDueDate();
         Urgency urgencyBefore = r.getUrgency();
-        Instant now = support.now();
+        // moving off what the requester asked for (hope due date, urgency) needs a reason, as a later 납기 변경 does
+        boolean offRequest = !b.dueDate().equals(r.getHopeDueDate())
+                || b.urgency() != null && b.urgency() != urgencyBefore;
+        String reason = offRequest ? requiredText(b.reason(), "reason", "변경 사유") : null;
+        LocalDate hope = r.getHopeDueDate();
         r.assign(reviewers, primary, b.dueDate(), b.urgency(), now);
 
         Map<Long, String> names = names(reviewers);
         String schedule = ReviewTexts.assignmentSchedule(dueBefore, r.getDueDate(), urgencyBefore, r.getUrgency());
+        if (schedule == null && reason != null) {
+            // the confirmed date was already set (an earlier round) but still differs from the hope due date
+            schedule = ReviewTexts.assignmentSchedule(hope, r.getDueDate(), urgencyBefore, r.getUrgency());
+        }
         if (schedule != null) {
-            support.log(r, ctx.userId(), "납기 변경", schedule, null, null);
+            support.log(r, ctx.userId(), "납기 변경", reason == null ? schedule : schedule + "\n사유: " + reason, null,
+                    null);
         }
         String assignment = ReviewTexts.assignment(reviewers, primary, names);
         support.log(r, ctx.userId(), "검수자 배정", assignment, null, null);
@@ -213,6 +231,10 @@ public class ReviewWorkflowService {
         Request r = ctx.request();
         LocalDate dueBefore = r.getDueDate();
         Urgency urgencyBefore = r.getUrgency();
+        // a new due date may not lie in the past; keeping an overdue one (urgency change only) is fine
+        if (!b.dueDate().equals(dueBefore) && Kst.beforeToday(b.dueDate(), support.now())) {
+            throw BusinessException.validation("dueDate", DUE_PAST);
+        }
         r.reschedule(b.dueDate(), b.urgency(), support.now());
         String detail = ReviewTexts.scheduleChange(dueBefore, r.getDueDate(), urgencyBefore, r.getUrgency(), reason);
         support.log(r, ctx.userId(), "납기 변경", detail, null, null);

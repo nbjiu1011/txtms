@@ -1,7 +1,7 @@
 "use client";
 
 import { createColumnHelper, tableFeatures, useTable, type RowData } from "@tanstack/react-table";
-import { useMemo, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useMemo, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { cn } from "@/shared/lib";
 import { Pager } from "./pager";
 
@@ -20,7 +20,10 @@ export interface DataTableColumn<T> {
   center?: boolean;
   /** Lets the text wrap (default: one line). */
   wrap?: boolean;
-  /** The cell holds its own control (button, link): clicks on it do not count as a row click. */
+  /**
+   * The cell holds its own control (button, link, input) — documentation only: a click on any control in any cell
+   * stays with that control, and a click anywhere else in the row (the cell's empty space included) opens the row.
+   */
   rowAction?: boolean;
 }
 
@@ -53,7 +56,8 @@ const features = tableFeatures({});
 
 /**
  * The list table of every screen, on TanStack Table (headless: the markup and styles are ours). A click anywhere
- * on a row opens its detail; cells of `rowAction` columns keep their own buttons. Paging is done by the server
+ * on a row opens its detail — the whole highlighted row is the target — except on a control inside a cell (its own
+ * button, link or input), which keeps the click. Paging is done by the server
  * (`page` / `onPage`, 20 rows) with the app {@link Pager}. No client sorting — the API orders lists.
  */
 export function DataTable<T extends RowData>({
@@ -138,7 +142,7 @@ export function DataTable<T extends RowData>({
             rows.map((row) => (
               <tr
                 key={row.id}
-                onClick={clickable ? () => openFromRow(() => onRowClick(row.original)) : undefined}
+                onClick={clickable ? (event) => openFromRow(event, () => onRowClick(row.original)) : undefined}
                 className={cn(
                   "border-b border-line last:border-b-0",
                   clickable && "cursor-pointer hover:bg-indigo-soft",
@@ -150,8 +154,6 @@ export function DataTable<T extends RowData>({
                     <td
                       key={cell.id}
                       style={layout(col)}
-                      onClick={col?.rowAction ? stop : undefined}
-                      onKeyDown={col?.rowAction ? stopKeys : undefined}
                       className={cn(
                         "h-[46px] px-3 py-2 align-middle",
                         !col?.wrap && "whitespace-nowrap",
@@ -183,19 +185,19 @@ function layout<T>(col: DataTableColumn<T> | undefined): CSSProperties | undefin
   return undefined;
 }
 
-/** A row click opens the row, unless it ends a text selection (copying a value must not navigate). */
-function openFromRow(open: () => void) {
+/** Controls inside a cell: their clicks are theirs (a {@link RowLink} opens the row itself). */
+const CONTROLS = "button, a[href], input, select, textarea, label, summary, [role='button'], [role='checkbox'], [role='link']";
+
+/**
+ * A row click opens the row — anywhere in it, empty cell space included — unless it lands on a control inside the
+ * row or ends a text selection (copying a value must not navigate).
+ */
+function openFromRow(event: MouseEvent<HTMLTableRowElement>, open: () => void) {
+  const target = event.target instanceof Element ? event.target : null;
+  const control = target?.closest(CONTROLS);
+  if (control && event.currentTarget.contains(control)) return;
   if (typeof window !== "undefined" && window.getSelection?.()?.toString()) return;
   open();
-}
-
-/** Clicks inside a `rowAction` cell belong to its own controls. */
-function stop(event: MouseEvent) {
-  event.stopPropagation();
-}
-
-function stopKeys(event: KeyboardEvent) {
-  event.stopPropagation();
 }
 
 /**

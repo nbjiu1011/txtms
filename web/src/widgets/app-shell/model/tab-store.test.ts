@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 
 describe("tab store", () => {
-  it("persists only route + params per user and restores them", () => {
+  it("persists route + params and the title per user and restores them", () => {
     const store = useTabStore.getState();
     store.hydrate(7);
     store.open({ route: "home", params: {} });
@@ -25,7 +25,7 @@ describe("tab store", () => {
 
     expect(JSON.parse(localStorage.getItem(tabsStorageKey(7)) ?? "null")).toEqual([
       { route: "home", params: {} },
-      { route: "request", params: { id: "R1" } },
+      { route: "request", params: { id: "R1" }, title: "10월 혜택" },
     ]);
 
     useTabStore.setState({ tabs: [], activeId: null, userId: null });
@@ -33,7 +33,7 @@ describe("tab store", () => {
     const restored = useTabStore.getState().tabs;
     expect(restored.map((t) => [t.route, t.dirty, t.title])).toEqual([
       ["home", false, null],
-      ["request", false, null],
+      ["request", false, "10월 혜택"],
     ]);
   });
 

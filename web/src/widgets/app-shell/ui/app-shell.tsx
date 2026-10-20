@@ -193,6 +193,7 @@ function Workspace({ me, views }: { me: Me; views: WorkViewRegistry }) {
         visibleRoutes={visibleRoutes}
         counts={counts}
         onNavigate={(route) => navigate({ route, params: {} })}
+        context={context}
         open={navOpen}
       />
       <TopBar

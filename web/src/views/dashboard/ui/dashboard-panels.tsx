@@ -1,5 +1,5 @@
 import { formatDate } from "@/shared/lib";
-import { Avatar, Bar, Empty, ListItem, Panel, PanelBody, PanelHeader, StatusChip, Tag } from "@/shared/ui";
+import { Avatar, Bar, Empty, ListItem, Panel, PanelBody, PanelHeader, Tag } from "@/shared/ui";
 import { Button } from "@/shared/common";
 import type { DashboardTodo, WorkloadRow } from "@/entities/dashboard";
 import { noticePostedAt, noticeScopeText, type NoticeSummary } from "@/entities/notice";
@@ -7,7 +7,6 @@ import type { Project } from "@/entities/project";
 import {
   CONTENT_TYPE_LABEL,
   ContentTypeChip,
-  REQUEST_STATUS_TONE,
   RequestStatusChip,
   type RequestSummary,
 } from "@/entities/request";
@@ -36,13 +35,12 @@ export function TodoPanel({ todos, onOpen }: { todos: DashboardTodo[]; onOpen: (
             leading={
               <>
                 <ContentTypeChip type={t.type} />
-                <StatusChip tone={REQUEST_STATUS_TONE[t.tone]} className={styles.autoChip}>
-                  {t.label}
-                </StatusChip>
+                {/* the request's status, like every status badge (QA_007); the thing to do reads under the title */}
+                <RequestStatusChip status={t.tone} />
               </>
             }
             title={t.title || "제목 없는 요청"}
-            meta={`${t.requestId}  ${t.projectName}  납기 ${formatDate(t.dueDate)}`}
+            meta={`할 일: ${t.label}  ${t.requestId}  ${t.projectName}  납기 ${formatDate(t.dueDate)}`}
             trailing={dueTag(t)}
             onClick={() => onOpen(t.requestId)}
           />

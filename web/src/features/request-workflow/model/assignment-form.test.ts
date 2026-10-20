@@ -10,8 +10,20 @@ import {
 } from "./assignment-form";
 
 const ORDER = [2, 3, 6];
-const waiting = { reviewerIds: [], primaryReviewerId: null, dueDate: "2026-10-10", urgency: "NORMAL" as const };
-const reviewing = { reviewerIds: [2, 6], primaryReviewerId: 2, dueDate: "2026-10-09", urgency: "NORMAL" as const };
+const waiting = {
+  reviewerIds: [],
+  primaryReviewerId: null,
+  dueDate: "2026-10-10",
+  hopeDueDate: "2026-10-10",
+  urgency: "NORMAL" as const,
+};
+const reviewing = {
+  reviewerIds: [2, 6],
+  primaryReviewerId: 2,
+  dueDate: "2026-10-09",
+  hopeDueDate: "2026-10-09",
+  urgency: "NORMAL" as const,
+};
 
 describe("assignment form", () => {
   it("starts from the current assignment and due date", () => {
@@ -58,7 +70,10 @@ describe("assignment form", () => {
       expect(validateAssignment({ ...base, primaryId: null }, "assign", waiting)).toBe("주담당 검수자를 지정하세요");
       expect(validateAssignment({ ...base, primaryId: 3 }, "assign", waiting)).toBe("주담당 검수자를 지정하세요");
       expect(validateAssignment({ ...base, dueDate: "" }, "assign", waiting)).toBe("확정 납기를 입력하세요");
-      expect(validateAssignment(base, "assign", waiting)).toBeNull();
+      // a due date or urgency other than the requester's needs 변경 사유 (QA_006)
+      expect(validateAssignment(base, "assign", waiting)).toBe("변경 사유을(를) 입력하세요");
+      expect(validateAssignment({ ...base, reason: "검수 물량" }, "assign", waiting)).toBeNull();
+      expect(validateAssignment({ ...base, dueDate: "2026-10-10", urgency: "NORMAL" }, "assign", waiting)).toBeNull();
     });
 
     it("change: reason and handover are required, a no-op change is refused", () => {
@@ -84,7 +99,14 @@ describe("assignment form", () => {
       reason: " 휴가 ",
       handover: " 인계 ",
     };
-    expect(toAssignBody(form)).toEqual({ reviewerIds: [2, 6], primaryReviewerId: 6, dueDate: "2026-10-12", urgency: "URGENT" });
+    expect(toAssignBody(form, waiting)).toEqual({
+      reviewerIds: [2, 6],
+      primaryReviewerId: 6,
+      dueDate: "2026-10-12",
+      urgency: "URGENT",
+      reason: "휴가",
+    });
+    expect(toAssignBody({ ...form, dueDate: "2026-10-10", urgency: "NORMAL" }, waiting)).not.toHaveProperty("reason");
     expect(toChangeBody(form)).toEqual({ reviewerIds: [2, 6], primaryReviewerId: 6, reason: "휴가", handover: "인계" });
   });
 

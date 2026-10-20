@@ -89,6 +89,7 @@ class ChannelSpecIntegrationTest extends IntegrationTestBase {
         assignment.put("reviewerIds", List.of(reviewer));
         assignment.put("primaryReviewerId", reviewer);
         assignment.put("dueDate", "2026-12-15");
+        assignment.put("reason", "일정 조정");
         assignment.put("rowVersion", rowVersion(lead, id));
         expect(200, lead, post("/api/requests/" + id + "/assignment"), assignment);
         Login rev = login(t.reviewer());

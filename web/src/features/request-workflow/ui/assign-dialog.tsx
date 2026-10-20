@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { formatDate } from "@/shared/lib";
 import { toast } from "@/shared/ui";
-import { DatePicker, Field, Modal, Select, Textarea } from "@/shared/common";
+import { DatePicker, Field, Modal, Select, Textarea, todayValue } from "@/shared/common";
 import { URGENCIES, URGENCY_LABEL, requestApi, type RequestDetail, type Urgency } from "@/entities/request";
 import {
   initialAssignmentForm,
+  scheduleOffRequest,
   toAssignBody,
   toChangeBody,
   validateAssignment,
@@ -47,7 +48,7 @@ function AssignDialogBody({ mode, onClose, request: r, candidates, rowVersion, o
     try {
       const detail = change
         ? await requestApi.changeAssignment(r.id, rowVersion(), toChangeBody(form))
-        : await requestApi.assign(r.id, rowVersion(), toAssignBody(form));
+        : await requestApi.assign(r.id, rowVersion(), toAssignBody(form, r));
       onDone(detail);
       return undefined;
     } catch (error) {
@@ -94,6 +95,7 @@ function AssignDialogBody({ mode, onClose, request: r, candidates, rowVersion, o
               <DatePicker
                 id="assign-due"
                 required
+                min={todayValue()}
                 value={form.dueDate}
                 onChange={(dueDate) => setForm({ ...form, dueDate })}
               />
@@ -101,6 +103,17 @@ function AssignDialogBody({ mode, onClose, request: r, candidates, rowVersion, o
             <UrgencyField id="assign-urg" value={form.urgency} onChange={(urgency) => setForm({ ...form, urgency })} />
           </div>
           <p className={styles.dueNote}>요청자 희망 납기 {formatDate(r.hopeDueDate)}는 그대로 보존됩니다.</p>
+          {scheduleOffRequest(form, r) ? (
+            <Field label="변경 사유" required htmlFor="assign-due-why">
+              <Textarea
+                id="assign-due-why"
+                rows={3}
+                placeholder="희망 납기·긴급도와 다르게 정하는 이유를 적어 주세요"
+                value={form.reason}
+                onChange={(e) => setForm({ ...form, reason: e.target.value })}
+              />
+            </Field>
+          ) : null}
         </>
       )}
     </Modal>

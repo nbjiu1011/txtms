@@ -55,6 +55,7 @@ import com.txtms.domain.user.entity.User;
 import com.txtms.domain.user.service.UserService;
 import com.txtms.domain.variable.service.VariableService;
 import com.txtms.global.config.AppProperties;
+import com.txtms.global.common.Kst;
 import com.txtms.global.exception.BusinessException;
 import com.txtms.global.exception.ErrorCode;
 import com.txtms.global.exception.ErrorResponse;
@@ -317,9 +318,14 @@ public class RequestCommandService {
         support.checkRowVersion(ctx, body.has("rowVersion") && !body.get("rowVersion").isNull()
                 ? body.get("rowVersion").asLong() : null, false);
         RequestInfo cur = ctx.request().info();
+        LocalDate hope = date(body, "hopeDueDate", cur.hopeDueDate());
+        // a changed hope due date may not lie in the past (an untouched old one is caught on submission)
+        if (!java.util.Objects.equals(hope, cur.hopeDueDate()) && Kst.beforeToday(hope, support.now())) {
+            throw BusinessException.validation("hopeDueDate", SubmitValidator.HOPE_DUE_PAST);
+        }
         RequestInfo next = new RequestInfo(
                 text(body, "title", cur.title(), TITLE_MAX, "제목"),
-                date(body, "hopeDueDate", cur.hopeDueDate()),
+                hope,
                 text(body, "purpose", cur.purpose(), limits.maxInfoTextLength(), "목적"),
                 text(body, "target", cur.target(), limits.maxInfoTextLength(), "대상 고객"),
                 text(body, "background", cur.background(), limits.maxInfoTextLength(), "배경"),
@@ -570,7 +576,8 @@ public class RequestCommandService {
         project.getTemplates().stream().map(ProjectTemplate::getCode).forEach(templates::add);
         return new SubmitValidator.Input(r.info(), r.getType(),
                 !checkActivity || contentTypes.isActive(r.getType()), !checkActivity || project.isActive(),
-                templates, variables.activeValues(project.getId()), inputs);
+                templates, variables.activeValues(project.getId()), inputs,
+                checkActivity ? Kst.dateOf(support.now()) : null);
     }
 
     /** Cancel before assignment: back to draft, round kept, lead reviewer notified. */

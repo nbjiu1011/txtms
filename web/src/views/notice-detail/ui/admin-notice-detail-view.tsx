@@ -101,7 +101,7 @@ export function AdminNoticeDetailView({ tab, context, openTab, setTitle }: WorkV
       ) : null}
       {!sameCustomer ? (
         <Banner tone="info" className={styles.block} title="다른 고객사의 공지입니다">
-          상단에서 이 공지의 고객사를 선택하면 수정·게시·삭제할 수 있습니다.
+          왼쪽 메뉴 위에서 이 공지의 고객사를 선택하면 수정·게시·삭제할 수 있습니다.
         </Banner>
       ) : null}
       <Panel className={styles.block}>

@@ -14,6 +14,15 @@ export const OUT = "e2e/real/out";
 
 export const log = (m) => console.log(`- ${m}`);
 
+/**
+ * A KST day `days` from today as `YYYY-MM-DD`. Due dates may not lie in the past (QA_002), so the flows use dates
+ * relative to the day they run instead of fixed ones.
+ */
+export function kstDay(days) {
+  const kst = new Date(Date.now() + 9 * 3600_000 + days * 86_400_000);
+  return kst.toISOString().slice(0, 10);
+}
+
 /* ---------- browser console ---------- */
 
 /** Console errors / warnings and uncaught page errors of every watched page. */
@@ -221,7 +230,8 @@ export async function approveThroughApi(id) {
   await apiAs(U.lead, "POST", `/requests/${id}/assignment`, {
     reviewerIds: [U.reviewer],
     primaryReviewerId: U.reviewer,
-    dueDate: "2026-12-31",
+    dueDate: kstDay(60),
+    reason: "E2E 일정 확정",
     rowVersion: await rowVersion(U.lead, id),
   });
   await apiAs(U.reviewer, "POST", `/requests/${id}/complete`, { rowVersion: await rowVersion(U.reviewer, id) });

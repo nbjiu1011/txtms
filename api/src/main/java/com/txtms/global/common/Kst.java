@@ -18,4 +18,9 @@ public final class Kst {
     public static LocalDate dateOf(Instant instant) {
         return instant.atZone(ZONE).toLocalDate();
     }
+
+    /** Whether a due date lies before the KST day of {@code now} (today itself is allowed). */
+    public static boolean beforeToday(LocalDate date, Instant now) {
+        return date != null && date.isBefore(dateOf(now));
+    }
 }

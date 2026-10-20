@@ -8,8 +8,16 @@ export interface WorkTab extends TabRef {
   id: string;
   /** Unsaved changes in the tab (close asks for confirmation). */
   dirty: boolean;
-  /** Title reported by the view (request/content titles). Not persisted. */
+  /**
+   * Title reported by the view (request/content titles). Persisted with the tab, so a restored tab keeps its name
+   * before its view is shown again (hidden tabs do not run their effects).
+   */
   title: string | null;
+}
+
+/** A tab as stored per user: its reference and its last known title. */
+export interface StoredTab extends TabRef {
+  title?: string | null;
 }
 
 export interface TabsState {
@@ -92,11 +100,15 @@ export function updateTab(state: TabsState, id: string, patch: Partial<Pick<Work
 }
 
 /** Persistable form: route + params only. */
-export function serializeTabs(state: TabsState): TabRef[] {
-  return state.tabs.map((tab) => ({ route: tab.route, params: { ...tab.params } }));
+export function serializeTabs(state: TabsState): StoredTab[] {
+  return state.tabs.map((tab) => {
+    const ref: StoredTab = { route: tab.route, params: { ...tab.params } };
+    if (tab.title) ref.title = tab.title;
+    return ref;
+  });
 }
 
-/** Restores persisted refs: valid entries only, duplicates dropped, at most 10. No tab is active yet. */
+/** Restores persisted tabs with their titles: valid entries only, duplicates dropped, at most 10. No tab is active yet. */
 export function restoreTabs(stored: unknown, makeId: IdFactory): TabsState {
   const refs = Array.isArray(stored) ? stored.filter(isValidTabRef) : [];
   const seen = new Set<string>();
@@ -105,7 +117,8 @@ export function restoreTabs(stored: unknown, makeId: IdFactory): TabsState {
     const identity = tabIdentity(ref);
     if (seen.has(identity)) continue;
     seen.add(identity);
-    tabs.push(createTab(ref, makeId));
+    const title = (ref as StoredTab).title;
+    tabs.push({ ...createTab(ref, makeId), title: typeof title === "string" && title ? title : null });
     if (tabs.length >= MAX_TABS) break;
   }
   return { tabs, activeId: null };

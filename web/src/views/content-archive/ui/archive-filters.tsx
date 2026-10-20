@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button, DateRangeFilter, FilterBar, FilterField, Input, Select, filterClasses } from "@/shared/common";
 import { OFFERED_CONTENT_TYPES, CONTENT_TYPE_LABEL, REQUEST_STATUS_LABEL, type ContentType, type FinalStatus } from "@/entities/request";
-import { ARCHIVE_STATUS_OPTIONS, EMPTY_ARCHIVE_FILTERS, type ArchiveFilters } from "../model/archive-view-model";
+import { EMPTY_ARCHIVE_FILTERS, archiveStatusOptions, type ArchiveFilters } from "../model/archive-view-model";
 import styles from "./content-archive.module.css";
 
 /** Delay before the text search is sent. */
@@ -13,10 +13,12 @@ export interface ArchiveFilterBarProps {
   value: ArchiveFilters;
   onChange: (next: ArchiveFilters) => void;
   campaigns: readonly string[];
+  /** Approval step of the customer (null = unknown): decides which final state can be filtered. */
+  approvalEnabled: boolean | null;
 }
 
 /** Archive filters (reference `vContents` `.filters`): text search is debounced, the rest apply at once. */
-export function ArchiveFilterBar({ value, onChange, campaigns }: ArchiveFilterBarProps) {
+export function ArchiveFilterBar({ value, onChange, campaigns, approvalEnabled }: ArchiveFilterBarProps) {
   const [q, setQ] = useState(value.q);
   const set = (patch: Partial<ArchiveFilters>) => onChange({ ...value, ...patch });
 
@@ -75,7 +77,7 @@ export function ArchiveFilterBar({ value, onChange, campaigns }: ArchiveFilterBa
           onChange={(e) => set({ status: e.target.value as FinalStatus | "" })}
         >
           <option value="">전체</option>
-          {ARCHIVE_STATUS_OPTIONS.map((s) => (
+          {archiveStatusOptions(approvalEnabled).map((s) => (
             <option key={s} value={s}>
               {REQUEST_STATUS_LABEL[s]}
             </option>

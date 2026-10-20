@@ -113,6 +113,7 @@ class ReminderIntegrationTest extends IntegrationTestBase {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("reviewerIds", List.of(reviewer));
         body.put("dueDate", tomorrow.toString());
+        body.put("reason", "일정 조정");
         body.put("rowVersion", rowVersion(leadLogin, id));
         expect(200, leadLogin, post("/api/requests/" + id + "/assignment"), body);
         run(DAY);

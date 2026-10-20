@@ -66,6 +66,9 @@ describe("DashboardView", () => {
     expect(screen.getByText(`${dashboardU1.todos.length}건`)).toBeTruthy();
     const answer = screen.getByRole("button", { name: /확인 요청에 답변/ });
     expect(within(answer).getByText("납기 임박")).toBeTruthy();
+    // the badge is the request's status like every status badge; the thing to do reads in the meta line (QA_007)
+    expect(within(answer).getByText("확인 요청")).toBeTruthy();
+    expect(within(answer).getByText(/^할 일: 확인 요청에 답변/)).toBeTruthy();
     fireEvent.click(answer);
     expect(openTab).toHaveBeenCalledWith({ route: "request", params: { id: "REQ-2609-102" } });
 

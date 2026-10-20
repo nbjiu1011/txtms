@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Avatar, Icon, Tag } from "@/shared/ui";
+import { Avatar, Icon } from "@/shared/ui";
 import { IconButton } from "@/shared/common";
-import { roleSummary, useWorkContextStore, type Me } from "@/entities/me";
+import { roleSummary, type Me } from "@/entities/me";
 import { useNotifications } from "@/entities/notification";
 import type { WorkContext } from "../model/use-work-context";
 import { NotificationsPopover } from "./notifications-popover";
@@ -25,7 +25,7 @@ export interface TopBarProps {
 
 type OpenPop = "notifications" | "user" | null;
 
-/** `header.top` — menu (≤860px), customer/project context, approval tag, notifications, user. */
+/** `header.top` — menu (≤860px), guide, notifications, user. The customer/project selection is in the sidebar. */
 export function TopBar({
   me,
   context,
@@ -40,7 +40,7 @@ export function TopBar({
   const [bellEl, setBellEl] = useState<HTMLButtonElement | null>(null);
   const [userEl, setUserEl] = useState<HTMLButtonElement | null>(null);
   const unread = useNotifications(true).data?.unreadCount ?? 0;
-  const { customers, projects, customer, customerId, projectId } = context;
+  const { customerId, projectId } = context;
   const roles = roleSummary(me, customerId, projectId);
 
   const toggle = (next: Exclude<OpenPop, null>) => setPop((current) => (current === next ? null : next));
@@ -57,45 +57,6 @@ export function TopBar({
       >
         <Icon name="menu" />
       </IconButton>
-      <div className={styles.ctx}>
-        <select
-          aria-label="고객사"
-          value={customerId ?? ""}
-          onChange={(event) => {
-            const id = Number(event.target.value);
-            useWorkContextStore.getState().setCustomer(id, null);
-          }}
-        >
-          {customerId === null ? <option value="" /> : null}
-          {customers.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-              {c.active ? "" : " (비활성)"}
-            </option>
-          ))}
-        </select>
-        <span className={styles.slash} aria-hidden="true">
-          /
-        </span>
-        <select
-          aria-label="프로젝트"
-          value={projectId ?? ""}
-          onChange={(event) => useWorkContextStore.getState().setProject(Number(event.target.value))}
-        >
-          {projects.length === 0 ? <option value="">참여 프로젝트 없음</option> : null}
-          {projects.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-              {p.active ? "" : " (중지)"}
-            </option>
-          ))}
-        </select>
-        {customer ? (
-          <Tag variant="fill" className={styles.approvalTag} title="고객사 설정">
-            {customer.approvalEnabled ? "승인 단계 사용" : "승인 단계 미사용"}
-          </Tag>
-        ) : null}
-      </div>
       <div className={styles.grow} />
       <IconButton label="이 메뉴 사용 가이드" onClick={onOpenGuide}>
         <Icon name="book" />

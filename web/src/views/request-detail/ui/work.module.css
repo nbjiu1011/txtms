@@ -5,7 +5,8 @@
   border: 1px solid transparent;
   border-radius: var(--r-lg);
   min-height: 560px;
-  overflow: hidden;
+  /* clip (not hidden): the rounded corners are kept and the side panel can stay sticky in the page scroll */
+  overflow: clip;
   background: var(--surface);
   box-shadow: var(--lift);
 }
@@ -246,13 +247,19 @@
   margin: 0;
 }
 
-/* side panel (.side-panel) */
+/* side panel (.side-panel): beside the editor it stays in view while the page scrolls and scrolls its own body
+   (correction results, comments, questions — QA_004), so working through the cards never moves the editor away */
 .sidePanel {
   border-left: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   min-height: 0;
   background: var(--surface);
+  position: sticky;
+  top: 0;
+  align-self: start;
+  /* the height of the scrolling main area (below the top bar and the work tabs) */
+  height: calc(100dvh - var(--top-h) - var(--tabs-h));
 }
 .spTabs {
   display: flex;
@@ -277,7 +284,9 @@
 .spBody {
   padding: 14px;
   overflow: auto;
+  overscroll-behavior: contain;
   flex: 1;
+  min-height: 0;
 }
 .group {
   margin-bottom: 14px;
@@ -322,6 +331,9 @@
     grid-column: 1 / -1;
     border-left: 0;
     border-top: 1px solid var(--line);
+    /* below the editor: back to the page flow */
+    position: static;
+    height: auto;
   }
 }
 @media (max-width: 860px) {

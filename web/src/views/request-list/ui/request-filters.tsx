@@ -15,7 +15,6 @@ import {
   OFFERED_CONTENT_TYPES,
   CONTENT_TYPE_LABEL,
   EMPTY_REQUEST_FILTERS,
-  REQUEST_STATUSES,
   REQUEST_STATUS_LABEL,
   type ContentType,
   type RequestFilters,
@@ -31,12 +30,14 @@ export interface RequestFilterBarProps {
   onChange: (next: RequestFilters) => void;
   lead: UserSummary | null;
   reviewers: UserSummary[];
+  /** 요청 상태 choices (the states the user can find in this customer's flow). */
+  statuses: readonly RequestStatus[];
 }
 
 const toId = (v: string): number | null => (v === "" ? null : Number(v));
 
 /** `.filters` — every control of the reference request list filter (text search debounced). */
-export function RequestFilterBar({ value, onChange, lead, reviewers }: RequestFilterBarProps) {
+export function RequestFilterBar({ value, onChange, lead, reviewers, statuses }: RequestFilterBarProps) {
   const [q, setQ] = useState(value.q);
   const set = (patch: Partial<RequestFilters>) => onChange({ ...value, ...patch });
 
@@ -81,7 +82,7 @@ export function RequestFilterBar({ value, onChange, lead, reviewers }: RequestFi
           onChange={(e) => set({ status: e.target.value as RequestStatus | "" })}
         >
           <option value="">전체</option>
-          {REQUEST_STATUSES.map((s) => (
+          {statuses.map((s) => (
             <option key={s} value={s}>
               {REQUEST_STATUS_LABEL[s]}
             </option>
