@@ -30,7 +30,6 @@ import com.txtms.domain.mail.MailKind;
 import com.txtms.domain.mail.MailProperties;
 import com.txtms.domain.mail.OutboundEmail;
 import com.txtms.domain.mail.OutboundEmailRepository;
-import com.txtms.global.config.AppProperties;
 import com.txtms.support.IntegrationTestBase;
 
 /**
@@ -41,14 +40,11 @@ import com.txtms.support.IntegrationTestBase;
 class MailDeliveryIntegrationTest extends IntegrationTestBase {
 
     private static final Instant T0 = Instant.parse("2000-01-01T00:00:00Z");
-    private static final MailProperties PROPS = new MailProperties("noreply@tagoplus.co.kr", "TX TMS",
-            List.of("@tagoplus.co.kr"), true, 20, List.of(Duration.ofMinutes(1), Duration.ofMinutes(5)));
+    private static final MailProperties PROPS = new MailProperties("noreply@tagoplus.co.kr", "TX TMS", true, 20,
+            List.of(Duration.ofMinutes(1), Duration.ofMinutes(5)));
 
     @Autowired
     private OutboundEmailRepository repository;
-
-    @Autowired
-    private AppProperties app;
 
     @Autowired
     private PlatformTransactionManager transactions;
@@ -75,7 +71,7 @@ class MailDeliveryIntegrationTest extends IntegrationTestBase {
 
     private MailDispatcher dispatcher(String host, FakeSmtp smtp, Instant now) {
         StaticListableBeanFactory beans = new StaticListableBeanFactory(Map.of("mailSender", smtp));
-        return new MailDispatcher(repository, beans.getBeanProvider(JavaMailSender.class), PROPS, app, host,
+        return new MailDispatcher(repository, beans.getBeanProvider(JavaMailSender.class), PROPS, host,
                 Clock.fixed(now, ZoneOffset.UTC), transactions);
     }
 
@@ -100,14 +96,14 @@ class MailDeliveryIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
-    void sendsAllowedMailsSkipsOthersAndRetriesFailures() throws Exception {
+    void sendsEveryRegisteredAddressAndRetriesFailures() throws Exception {
         long ok = queue("kim@tagoplus.co.kr");
         long other = queue("jihoon.park@hanbitcard.co.kr");
         long failing = queue("fail@tagoplus.co.kr");
         FakeSmtp smtp = new FakeSmtp();
         Instant now = T0.plusSeconds(1);
 
-        assertThat(dispatcher("smtp.test", smtp, now).dispatchDue()).isEqualTo(1);
+        assertThat(dispatcher("smtp.test", smtp, now).dispatchDue()).isEqualTo(2);
 
         OutboundEmail sent = reload(ok);
         assertThat(sent.getStatus()).isEqualTo("SENT");
@@ -119,8 +115,8 @@ class MailDeliveryIntegrationTest extends IntegrationTestBase {
         assertThat(message.getSubject()).isEqualTo("TX TMS 초대");
         assertThat(message.getContent()).isEqualTo("초대 링크입니다.");
 
-        // demo mode (it profile): a recipient outside the allow list is never sent
-        assertThat(reload(other).getStatus()).isEqualTo("SKIPPED");
+        // demo mode (it profile) too: any registered address is sent, there is no allow list any more
+        assertThat(reload(other).getStatus()).isEqualTo("SENT");
 
         OutboundEmail retry = reload(failing);
         assertThat(retry.getStatus()).isEqualTo("PENDING");
@@ -135,7 +131,7 @@ class MailDeliveryIntegrationTest extends IntegrationTestBase {
         dispatcher("smtp.test", smtp, now.plus(Duration.ofMinutes(10))).dispatchDue();
         assertThat(reload(failing).getStatus()).isEqualTo("FAILED");
         assertThat(reload(failing).getAttempts()).isEqualTo(3);
-        assertThat(smtp.accepted).hasSize(1);
+        assertThat(smtp.accepted).hasSize(2); // both registered addresses, no allow list
     }
 
     @Test
@@ -163,16 +159,6 @@ class MailDeliveryIntegrationTest extends IntegrationTestBase {
         assertThat(off.configured()).isFalse();
         assertThat(off.dispatchDue()).isZero();
         assertThat(reload(id).getStatus()).isEqualTo("PENDING");
-        // the former outbox-only behaviour: every mail is queued as waiting
-        assertThat(off.queueAsDeliverable("jihoon.park@hanbitcard.co.kr")).isTrue();
-    }
-
-    @Test
-    void withSmtpTheDemoAllowListDecidesAtQueueTime() {
-        MailDispatcher on = dispatcher("smtp.test", new FakeSmtp(), T0);
-        assertThat(on.configured()).isTrue();
-        assertThat(on.queueAsDeliverable("kim@tagoplus.co.kr")).isTrue();
-        assertThat(on.queueAsDeliverable("jihoon.park@hanbitcard.co.kr")).isFalse();
     }
 
     @Test

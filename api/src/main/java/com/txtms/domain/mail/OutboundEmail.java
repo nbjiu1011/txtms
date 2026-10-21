@@ -15,7 +15,7 @@ import jakarta.persistence.Table;
 
 /**
  * Mail in the outbox (contract §23). Status transitions: created {@code PENDING} (delivered by the dispatch job) or
- * {@code SKIPPED} (not deliverable); {@code PENDING} → {@code SENT}, or after the last failed attempt {@code FAILED}.
+ * {@code SKIPPED} (not deliverable — only mails of the former demo allow list, kept as they were); {@code PENDING} → {@code SENT}, or after the last failed attempt {@code FAILED}.
  * {@code SENT}, {@code FAILED} and {@code SKIPPED} are final.
  */
 @Entity

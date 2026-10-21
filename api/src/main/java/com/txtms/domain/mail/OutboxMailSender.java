@@ -9,8 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Queues mail in the outbox (in the caller's transaction, so it exists only if the business change commits);
- * {@link MailDispatcher} delivers it over SMTP (contract §23). A recipient the demo allow list rejects is kept as
- * {@code SKIPPED}. Without SMTP settings the mail stays {@code PENDING} in the outbox only.
+ * {@link MailDispatcher} delivers it over SMTP (contract §23) to the registered address, in demo mode too. Without SMTP
+ * settings the mail stays {@code PENDING} in the outbox only.
  */
 @Component
 public class OutboxMailSender implements MailSender {
@@ -30,8 +30,8 @@ public class OutboxMailSender implements MailSender {
     @Override
     @Transactional
     public long send(MailKind kind, Long customerId, String to, MailContent content) {
-        OutboundEmail mail = repository.save(new OutboundEmail(kind, customerId, to, content, clock.instant(),
-                dispatcher.queueAsDeliverable(to)));
+        // every mail goes to the registered address (the demo allow list was dropped, 2026-10-21 user decision)
+        OutboundEmail mail = repository.save(new OutboundEmail(kind, customerId, to, content, clock.instant(), true));
         if (!dispatcher.configured()) {
             log.info("[stub] SMTP not configured (MAIL_HOST empty): mail {} kept in the outbox only", mail.getId());
         }

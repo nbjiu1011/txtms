@@ -99,7 +99,7 @@ public class DemoDataSeeder implements ApplicationRunner {
     private static final Map<String, String> SEED_USER_EMAILS = Map.ofEntries(
             Map.entry("u1", "seoyeon.kim@hanbitcard.co.kr"), Map.entry("u2", "jihoon.park@hanbitcard.co.kr"),
             Map.entry("u3", "dohyun.lee@hanbitcard.co.kr"), Map.entry("u4", "mina.choi@hanbitcard.co.kr"),
-            Map.entry("u5", "woojin.jung@txtms.io"), Map.entry("u6", "gaeul.han@hanbitcard.co.kr"),
+            Map.entry("u5", "worktago@gmail.com"), Map.entry("u6", "gaeul.han@hanbitcard.co.kr"),
             Map.entry("u7", "serin.oh@hanbitcard.co.kr"), Map.entry("u8", "taeo.yoon@dodamlife.com"),
             Map.entry("u9", "jia.moon@dodamlife.com"), Map.entry("u10", "hajun.shin@dodamlife.com"),
             Map.entry("u11", "minho.kang@hanbitcard.co.kr"), Map.entry("u12", "aram.seo@dodamlife.com"));
@@ -318,7 +318,7 @@ public class DemoDataSeeder implements ApplicationRunner {
             user("u2", "c1", "박지훈", "콘텐츠검수팀", "jihoon.park@hanbitcard.co.kr", "#8C5E3C", false);
             user("u3", "c1", "이도현", "콘텐츠검수팀", "dohyun.lee@hanbitcard.co.kr", "#4B5D9A", false);
             user("u4", "c1", "최민아", "마케팅본부", "mina.choi@hanbitcard.co.kr", "#7A4A8C", false);
-            user("u5", null, "정우진", "서비스운영", "woojin.jung@txtms.io", "#2F3B52", true);
+            user("u5", null, "정우진", "서비스운영", "worktago@gmail.com", "#2F3B52", true);
             user("u6", "c1", "한가을", "콘텐츠검수팀", "gaeul.han@hanbitcard.co.kr", "#A0473F", false);
             user("u7", "c1", "오세린", "리스크관리팀", "serin.oh@hanbitcard.co.kr", "#5E7F3A", false);
             user("u8", "c2", "윤태오", "고객소통파트", "taeo.yoon@dodamlife.com", "#3A6E8F", false);

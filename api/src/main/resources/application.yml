@@ -96,7 +96,6 @@ app:
     from-name: TX TMS
     # Demo mode only: recipients that may get real mail (comma-separated "@domain" or full address). Others are kept
     # as SKIPPED, because the seeded accounts use real-looking company domains. Ignored outside demo mode.
-    allowed-recipients: ${MAIL_ALLOWED_RECIPIENTS:}
     # Delivery batch: every 10 s, oldest first; retries 1m, 5m, 15m, 1h, then FAILED.
     dispatch-enabled: true
     batch-size: 20

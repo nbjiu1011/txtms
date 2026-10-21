@@ -107,7 +107,7 @@ old COMMON and type versions stay, unassigned).
 Everyone logs in with email and password. The dev profile gives every demo account the password `Txtms!2026`
 (`app.demo.default-password`). Example: `seoyeon.kim@hanbitcard.co.kr` (requester), `dohyun.lee@hanbitcard.co.kr`
 (lead reviewer), `mina.choi@hanbitcard.co.kr` (approver), `minho.kang@hanbitcard.co.kr` (customer admin),
-`woojin.jung@txtms.io` (operator). Demo mode must stay off in production; demo accounts cannot log in when it is off.
+`worktago@gmail.com` (operator). Demo mode must stay off in production; demo accounts cannot log in when it is off.
 
 One-click persona login (the client's role demo login: `GET /api/auth/demo-personas` + `POST /api/auth/demo-login`,
 and the persona switcher in the web app) is off by default, also in the dev profile. Turn it on with
@@ -221,10 +221,10 @@ subject).
   the log, never in API responses).
 - Settings: `MAIL_HOST`, `MAIL_PORT` (587, STARTTLS), `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` (default the
   user name). With an empty `MAIL_HOST` nothing is sent and mails stay `PENDING` (local development, tests).
-- Demo mode (dev server): only recipients matching `MAIL_ALLOWED_RECIPIENTS` (`@domain` or address) get mail; the
-  rest is `SKIPPED` — the seeded accounts use real-looking company addresses. Production sends to everyone.
+- Every registered address gets its mail, in demo mode (dev server) as in production (the former
+  `MAIL_ALLOWED_RECIPIENTS` allow list was removed on 2026-10-21; older `SKIPPED` mails stay as they are).
 - The `mail` health indicator is off: an SMTP outage must not fail the container health check (mails retry).
-- Tests: `MailRecipientPolicyTest`, `OutboundEmailTest` (unit), `MailDeliveryIntegrationTest` (fake SMTP server).
+- Tests: `OutboundEmailTest` (unit), `MailDeliveryIntegrationTest` (fake SMTP server).
 
 ## Not implemented yet (stubs)
 
@@ -517,7 +517,7 @@ Smoke test (operator, send UTF-8 bodies from files on Windows):
 
 ```bash
 OP=$(curl -s -H "Content-Type: application/json" \
-  -d '{"email":"woojin.jung@txtms.io","password":"Txtms!2026","remember":false}' \
+  -d '{"email":"worktago@gmail.com","password":"Txtms!2026","remember":false}' \
   http://localhost:4245/api/auth/login | jq -r .accessToken)
 curl -s -H "Authorization: Bearer $OP" http://localhost:4245/api/ops/dashboard
 curl -s -H "Authorization: Bearer $OP" -H "Content-Type: application/json" --data-binary @customer.json \

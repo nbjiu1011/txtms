@@ -201,7 +201,7 @@ public abstract class IntegrationTestBase {
     protected static final String PARK_REVIEWER = "jihoon.park@hanbitcard.co.kr";
     protected static final String LEE_LEAD = "dohyun.lee@hanbitcard.co.kr";
     protected static final String CHOI_APPROVER = "mina.choi@hanbitcard.co.kr";
-    protected static final String JUNG_OPERATOR = "woojin.jung@txtms.io";
+    protected static final String JUNG_OPERATOR = "worktago@gmail.com";
     protected static final String HAN_REVIEWER = "gaeul.han@hanbitcard.co.kr";
     protected static final String OH_REQUESTER = "serin.oh@hanbitcard.co.kr";
     protected static final String YOON_LEAD = "taeo.yoon@dodamlife.com";

@@ -42,7 +42,7 @@ import com.txtms.domain.user.service.UserService;
 public class DemoDatasetRefresher implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DemoDatasetRefresher.class);
-    static final String DEMO_OPERATOR = "woojin.jung@txtms.io";
+    static final String DEMO_OPERATOR = "worktago@gmail.com";
 
     private final DatasetService datasets;
     private final CustomerService customers;

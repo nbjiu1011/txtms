@@ -10,7 +10,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *
  * @param from              sender address (empty = the SMTP user name)
  * @param fromName          display name of the sender
- * @param allowedRecipients demo mode only: {@code @domain} or full addresses that may receive real mail
  * @param dispatchEnabled   switch of the delivery job (integration tests run it explicitly)
  * @param batchSize         mails per job run
  * @param retryDelays       delay before each retry; one more failure than delays makes the mail FAILED
@@ -19,13 +18,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record MailProperties(
         String from,
         String fromName,
-        List<String> allowedRecipients,
         boolean dispatchEnabled,
         int batchSize,
         List<Duration> retryDelays) {
 
     public MailProperties {
-        allowedRecipients = allowedRecipients == null ? List.of() : List.copyOf(allowedRecipients);
         retryDelays = retryDelays == null ? List.of() : List.copyOf(retryDelays);
         batchSize = batchSize <= 0 ? 20 : batchSize;
     }
