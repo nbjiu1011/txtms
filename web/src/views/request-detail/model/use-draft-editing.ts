@@ -21,7 +21,7 @@ import {
   type RequestDetail,
 } from "@/entities/request";
 import { isRetriableSaveError, type DraftSession } from "./draft-session";
-import { uploadAll, type UploadItem } from "./upload-queue";
+import { uploadAll, withoutFile, type UploadItem } from "./upload-queue";
 import { useDraftSession } from "./use-draft-session";
 
 /** Demo-only scan outcome (sent as a header; the server ignores it outside demo mode). */
@@ -183,6 +183,7 @@ export function useDraftEditing(request: RequestDetail, tabId: string, setDirty:
         upload: (file, onSent) => requestApi.uploadFile(id, content.key, file, { headers, onSent }),
         onItem: (item) => setUploads((prev) => [...prev.filter((p) => p.id !== item.id), item].sort((a, b) => a.id - b.id)),
         onUploaded: (meta) => updateContentFiles(client, id, content.key, (list) => [...list, meta]),
+        idOf: (meta) => meta.id,
       }).then((items) => {
         setUploadBusy(false);
         void client.invalidateQueries({ queryKey: requestKeys.history(id) });
@@ -197,6 +198,8 @@ export function useDraftEditing(request: RequestDetail, tabId: string, setDirty:
         .then(() => {
           session.discardFile(file.id);
           updateContentFiles(client, id, content.key, (list) => list.filter((f) => f.id !== file.id));
+          // its "업로드 완료" line goes with it (QA_009)
+          setUploads((prev) => withoutFile(prev, file.id));
           toast("첨부파일을 삭제했습니다");
         })
         .catch((error: unknown) => toast(messageOf(error, "파일을 삭제하지 못했습니다")));

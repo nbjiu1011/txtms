@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/shared/api";
-import { UPLOAD_STATE_LABEL, classifyUploadError, uploadAll, type UploadItem } from "./upload-queue";
+import { UPLOAD_STATE_LABEL, classifyUploadError, uploadAll, withoutFile, type UploadItem } from "./upload-queue";
 
 const file = (name: string) => new File(["x"], name);
 
@@ -36,6 +36,22 @@ describe("uploadAll", () => {
       "a.pdf:done",
       "bad.exe:scanning",
     ]);
+  });
+
+  it("keeps the stored file id on a done line, so deleting the file removes its line (QA_009)", async () => {
+    let n = 0;
+    const items = await uploadAll([file("a.pdf"), file("bad.exe")], {
+      nextId: () => ++n,
+      upload: async (f) => {
+        if (f.name === "bad.exe") throw new ApiError(400, { code: "FILE_REJECTED", message: "허용 형식" });
+        return { id: 77 };
+      },
+      onItem: () => {},
+      onUploaded: () => {},
+      idOf: (meta) => meta.id,
+    });
+    expect(items.map((i) => i.fileId)).toEqual([77, null]);
+    expect(withoutFile(items, 77).map((i) => i.name)).toEqual(["bad.exe"]);
   });
 
   it("labels states with the reference wording", () => {

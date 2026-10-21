@@ -18,7 +18,20 @@ export interface FileRangeCheck {
 }
 
 const AMOUNT_FORMAT = "0 이상의 정수를 입력하세요";
-const RANGE_RULE = "검수 범위는 전체 분량 이내의 양의 정수";
+const TOTAL_RULE = "전체 분량은 1 이상으로 입력해 주세요.";
+
+/** `으로` after a closed syllable, `로` after an open one or ㄹ (행으로, 장으로 / 페이지로, 줄로); `(으)로` otherwise. */
+function ro(word: string): string {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  if (Number.isNaN(code) || code < 0 || code > 11171) return "(으)로";
+  const final = code % 28;
+  return final === 0 || final === 8 ? "로" : "으로";
+}
+
+/** QA_010: `검수할 분량은 1~22행으로 입력해 주세요.` (the unit of the file: 페이지, 행, 슬라이드, 줄, 장). */
+export function reviewRangeMessage(total: number, unit: string): string {
+  return `검수할 분량은 1~${total}${unit}${ro(unit)} 입력해 주세요.`;
+}
 
 function amount(value: string): number | null | undefined {
   const v = value.trim();
@@ -30,9 +43,10 @@ function amount(value: string): number | null | undefined {
 
 /**
  * Validates attachment range inputs. Empty amounts are saved as null (not entered yet); the range
- * rule (1 ≤ review ≤ total) is shown at once but enforced on submit, like the server.
+ * rule (1 ≤ review ≤ total) is shown at once but enforced on submit, like the server. `unit` is the file's unit label
+ * for the message (only the screen shows messages).
  */
-export function parseFileRange(draft: FileRangeDraft): FileRangeCheck {
+export function parseFileRange(draft: FileRangeDraft, unit = ""): FileRangeCheck {
   const errors: FileRangeCheck["errors"] = {};
   const total = amount(draft.totalAmount);
   const review = amount(draft.reviewAmount);
@@ -42,8 +56,8 @@ export function parseFileRange(draft: FileRangeDraft): FileRangeCheck {
   if (note.length > MAX_RANGE_NOTE) errors.rangeNote = `범위 설명은 최대 ${MAX_RANGE_NOTE}자입니다`;
   if (total === undefined || review === undefined || errors.rangeNote) return { patch: null, errors };
   if (total !== null && review !== null) {
-    if (total < 1) errors.totalAmount = RANGE_RULE;
-    else if (review < 1 || review > total) errors.reviewAmount = RANGE_RULE;
+    if (total < 1) errors.totalAmount = TOTAL_RULE;
+    else if (review < 1 || review > total) errors.reviewAmount = reviewRangeMessage(total, unit);
   }
   return { patch: { totalAmount: total, reviewAmount: review, rangeNote: note }, errors };
 }

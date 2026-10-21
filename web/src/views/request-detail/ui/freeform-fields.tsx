@@ -59,7 +59,7 @@ export function FreeformFields(
       {content.files.map((file) => {
         const unit = FILE_UNIT_LABEL[file.unit];
         const range = attachments ? attachments.range(file) : readFileRange(file);
-        const errors = attachments ? parseFileRange(range).errors : {};
+        const errors = attachments ? parseFileRange(range, unit).errors : {};
         const set = (key: keyof FileRangeDraft) => ({
           readOnly: !attachments,
           onChange: (e: { target: { value: string } }) => attachments?.onRange(file, { ...range, [key]: e.target.value }),

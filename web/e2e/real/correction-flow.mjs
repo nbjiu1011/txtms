@@ -294,6 +294,8 @@ await step("removing the attachment hides the files note", async () => {
   await main(u1).getByRole("button", { name: "notes.txt 삭제" }).click();
   await dialog(u1, "첨부파일 「notes.txt」을(를) 삭제할까요?").getByRole("button", { name: "삭제" }).click();
   await toastSeen(u1, "첨부파일을 삭제했습니다");
+  // the file's "업로드 완료" line goes with it (QA_009)
+  await expect(main(u1).getByText(/notes\.txt · 업로드 완료/)).toHaveCount(0);
   await panel(u1).getByRole("button", { name: "교정 완료" }).click();
   await expect(panel(u1).getByText("첨부파일 내용은 교정 대상이 아닙니다. 입력한 문안만 검사합니다.")).toBeHidden();
   await expect(panel(u1).getByRole("button", { name: "이 콘텐츠 검사" })).toBeEnabled();

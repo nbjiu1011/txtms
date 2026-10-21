@@ -203,7 +203,7 @@ await step("freeform draft: type change + uploads", async () => {
   await expect(main.getByText(/notes\.txt · 안전하지 않은 파일로 등록 차단/).first()).toBeVisible();
   await main.getByLabel("약관 개정안.pdf 전체 분량").fill("14");
   await main.getByLabel("약관 개정안.pdf 실제 검수 범위").fill("20");
-  await expect(main.getByText("검수 범위는 전체 분량 이내의 양의 정수")).toBeVisible();
+  await expect(main.getByText("검수할 분량은 1~14페이지로 입력해 주세요.")).toBeVisible();
   await main.getByLabel("약관 개정안.pdf 실제 검수 범위").fill("6");
   await saved();
   await main.getByRole("tab", { name: "교정" }).click();

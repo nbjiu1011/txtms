@@ -241,7 +241,8 @@
   display: grid;
   grid-template-columns: 1fr 1fr auto;
   gap: 8px;
-  align-items: end;
+  /* top-aligned: an error under one field stays under it and does not lift its input (QA_010) */
+  align-items: start;
 }
 .fr > div {
   margin: 0;

@@ -159,10 +159,19 @@ describe("parseFileRange", () => {
   });
 
   it("flags a review range outside 1..total but still saves it", () => {
-    const r = parseFileRange({ totalAmount: "5", reviewAmount: "7", rangeNote: "" });
-    expect(r.patch).toEqual({ totalAmount: 5, reviewAmount: 7, rangeNote: "" });
-    expect(r.errors.reviewAmount).toBe("검수 범위는 전체 분량 이내의 양의 정수");
-    expect(parseFileRange({ totalAmount: "0", reviewAmount: "0", rangeNote: "" }).errors.totalAmount).toBeTruthy();
+    const r = parseFileRange({ totalAmount: "22", reviewAmount: "55", rangeNote: "" }, "행");
+    expect(r.patch).toEqual({ totalAmount: 22, reviewAmount: 55, rangeNote: "" });
+    // QA_010 wording, with the file's unit and its particle
+    expect(r.errors.reviewAmount).toBe("검수할 분량은 1~22행으로 입력해 주세요.");
+    expect(parseFileRange({ totalAmount: "6", reviewAmount: "9", rangeNote: "" }, "페이지").errors.reviewAmount).toBe(
+      "검수할 분량은 1~6페이지로 입력해 주세요.",
+    );
+    expect(parseFileRange({ totalAmount: "3", reviewAmount: "0", rangeNote: "" }, "줄").errors.reviewAmount).toBe(
+      "검수할 분량은 1~3줄로 입력해 주세요.",
+    );
+    expect(parseFileRange({ totalAmount: "0", reviewAmount: "0", rangeNote: "" }).errors.totalAmount).toBe(
+      "전체 분량은 1 이상으로 입력해 주세요.",
+    );
     expect(parseFileRange({ totalAmount: "5", reviewAmount: "5", rangeNote: "" }).errors).toEqual({});
   });
 });

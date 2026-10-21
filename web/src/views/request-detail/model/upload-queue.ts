@@ -17,6 +17,13 @@ export interface UploadItem {
   state: UploadState;
   /** API message of a rejected file. */
   error: string | null;
+  /** The stored file of a `done` upload: deleting that file removes this line too (QA_009). */
+  fileId: number | null;
+}
+
+/** The upload lines without the one of a deleted file. */
+export function withoutFile(items: readonly UploadItem[], fileId: number): UploadItem[] {
+  return items.filter((item) => item.fileId !== fileId);
 }
 
 /**
@@ -39,6 +46,8 @@ export interface UploadQueueDeps<T> {
   onItem: (item: UploadItem) => void;
   /** A file was stored. */
   onUploaded: (result: T) => void;
+  /** Id of the stored file (kept on its line, see {@link UploadItem.fileId}). */
+  idOf?: (result: T) => number;
   nextId: () => number;
 }
 
@@ -47,7 +56,9 @@ export interface UploadQueueDeps<T> {
  * the others (the reference stopped at the first failure).
  */
 export async function uploadAll<T>(files: readonly File[], deps: UploadQueueDeps<T>): Promise<UploadItem[]> {
-  const items = files.map((f): UploadItem => ({ id: deps.nextId(), name: f.name, state: "uploading", error: null }));
+  const items = files.map(
+    (f): UploadItem => ({ id: deps.nextId(), name: f.name, state: "uploading", error: null, fileId: null }),
+  );
   items.forEach((item) => deps.onItem(item));
   for (let i = 0; i < files.length; i++) {
     let item = items[i];
@@ -59,7 +70,7 @@ export async function uploadAll<T>(files: readonly File[], deps: UploadQueueDeps
     try {
       const result = await deps.upload(files[i], () => update({ state: "scanning" }));
       deps.onUploaded(result);
-      update({ state: "done" });
+      update({ state: "done", fileId: deps.idOf?.(result) ?? null });
     } catch (error) {
       update(classifyUploadError(error));
     }
