@@ -56,7 +56,35 @@ export function FreeformFields(
       <Label className={styles.lbl}>
         첨부파일 <Tag>{ATTACHMENT_LIMIT_NOTE}</Tag>
       </Label>
-      {content.files.map((file) => {
+      {/* QA_011: the add-files box stays on top, and the newest upload is listed first */}
+      {attachments?.onUpload ? (
+        <>
+          <label className={styles.drop} aria-disabled={attachments.busy || undefined}>
+            파일을 선택해 올립니다. PDF, Word, 한글, Excel, PPT, 텍스트, 이미지
+            <input
+              type="file"
+              multiple
+              hidden
+              aria-label="첨부파일 선택"
+              disabled={attachments.busy}
+              onChange={(e) => {
+                const files = Array.from(e.target.files ?? []);
+                e.target.value = "";
+                if (files.length) attachments.onUpload?.(files);
+              }}
+            />
+          </label>
+          <div role="status" aria-live="polite" className={styles.uploads}>
+            {(attachments.uploads ?? []).map((u) => (
+              <p key={u.id} data-state={u.state}>
+                {u.name} · {UPLOAD_STATE_LABEL[u.state]}
+                {u.error ? ` · ${u.error}` : ""}
+              </p>
+            ))}
+          </div>
+        </>
+      ) : null}
+      {[...content.files].reverse().map((file) => {
         const unit = FILE_UNIT_LABEL[file.unit];
         const range = attachments ? attachments.range(file) : readFileRange(file);
         const errors = attachments ? parseFileRange(range, unit).errors : {};
@@ -151,33 +179,6 @@ export function FreeformFields(
           </div>
         );
       })}
-      {attachments?.onUpload ? (
-        <>
-          <label className={styles.drop} aria-disabled={attachments.busy || undefined}>
-            파일을 선택해 올립니다. PDF, Word, 한글, Excel, PPT, 텍스트, 이미지
-            <input
-              type="file"
-              multiple
-              hidden
-              aria-label="첨부파일 선택"
-              disabled={attachments.busy}
-              onChange={(e) => {
-                const files = Array.from(e.target.files ?? []);
-                e.target.value = "";
-                if (files.length) attachments.onUpload?.(files);
-              }}
-            />
-          </label>
-          <div role="status" aria-live="polite" className={styles.uploads}>
-            {(attachments.uploads ?? []).map((u) => (
-              <p key={u.id} data-state={u.state}>
-                {u.name} · {UPLOAD_STATE_LABEL[u.state]}
-                {u.error ? ` · ${u.error}` : ""}
-              </p>
-            ))}
-          </div>
-        </>
-      ) : null}
       <ConfirmModal
         open={removing !== null && !!attachments?.onDelete}
         onClose={() => setRemoving(null)}

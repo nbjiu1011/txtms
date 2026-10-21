@@ -405,6 +405,10 @@
 .dropSm {
   padding: 10px;
 }
+/* the add-files box and upload states sit above the attachment list (QA_011) */
+.uploads {
+  margin-bottom: 10px;
+}
 .uploads p {
   margin: 6px 0 0;
   font-size: 12px;

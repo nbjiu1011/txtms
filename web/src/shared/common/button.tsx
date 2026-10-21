@@ -100,14 +100,15 @@ export function IconButton({ label, children, badge, className, type = "button",
     >
       {children}
       {badge ? (
+        // from the icon's upper right (the icon stays visible), tall enough for its digits; 99+ beyond two digits
         <span
           className={cn(
-            "absolute top-[5px] right-[5px] grid h-4 min-w-4 place-items-center rounded-[8px] px-1",
-            "border-2 border-surface bg-danger text-[10px] font-semibold text-(--on-danger)",
+            "pointer-events-none absolute top-px left-[18px] grid h-[18px] min-w-[18px] place-items-center rounded-full px-1",
+            "border-2 border-surface bg-danger text-[10px] leading-none font-semibold tabular-nums text-(--on-danger)",
           )}
           aria-hidden="true"
         >
-          {badge}
+          {badge > 99 ? "99+" : badge}
         </span>
       ) : null}
     </button>
