@@ -39,6 +39,11 @@ export function classifyUploadError(error: unknown): Pick<UploadItem, "state" | 
   return { state: blocked ? "blocked" : "failed", error: message };
 }
 
+/** Per-file attachment limit of the API (`app.attachment.max-file-size`, 20MB = 20 × 1024 × 1024 bytes). */
+export const ATTACHMENT_MAX_FILE_BYTES = 20 * 1024 * 1024;
+/** Same wording as the API's rejection. */
+export const ATTACHMENT_TOO_LARGE = "파일당 최대 20MB입니다";
+
 export interface UploadQueueDeps<T> {
   /** Uploads one file; `onSent` fires once its bytes are sent (the server then inspects it). */
   upload: (file: File, onSent: () => void) => Promise<T>;
@@ -53,7 +58,8 @@ export interface UploadQueueDeps<T> {
 
 /**
  * Uploads files one request per file. Each result is independent: a rejected file does not stop
- * the others (the reference stopped at the first failure).
+ * the others (the reference stopped at the first failure). A file over the per-file limit fails
+ * at once without being sent; the server checks again.
  */
 export async function uploadAll<T>(files: readonly File[], deps: UploadQueueDeps<T>): Promise<UploadItem[]> {
   const items = files.map(
@@ -67,6 +73,10 @@ export async function uploadAll<T>(files: readonly File[], deps: UploadQueueDeps
       items[i] = item;
       deps.onItem(item);
     };
+    if (files[i].size > ATTACHMENT_MAX_FILE_BYTES) {
+      update({ state: "failed", error: ATTACHMENT_TOO_LARGE });
+      continue;
+    }
     try {
       const result = await deps.upload(files[i], () => update({ state: "scanning" }));
       deps.onUploaded(result);

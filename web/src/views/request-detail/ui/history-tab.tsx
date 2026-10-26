@@ -34,7 +34,7 @@ export function HistoryTab({ requestId, users, filter, onFilter }: HistoryTabPro
       <div className={styles.histTop}>
         <Seg label="히스토리 범위" options={FILTERS} value={filter} onChange={onFilter} />
         <span className={styles.faintSmall}>
-          요청 로그와 콘텐츠 로그를 발생 시각순으로 합쳐 보여줍니다. 원본 로그의 기록 단위는 바뀌지 않습니다.
+          요청 로그와 콘텐츠 로그를 합쳐 최근 기록부터 보여줍니다. 원본 로그의 기록 단위는 바뀌지 않습니다.
         </span>
       </div>
       {history.isPending ? (

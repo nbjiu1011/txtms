@@ -153,6 +153,11 @@ class OpsIntegrationTest extends IntegrationTestBase {
         assertThat(created.path("active").asBoolean()).isTrue();
         assertThat(created.path("notifyChannel").asString()).isEqualTo("IN_APP");
         assertThat(created.path("dueSoonDays").asInt()).isEqualTo(3);
+        // OpsCustomer = Customer: the SMS notice numbers are unset until the customer admin enters them
+        assertThat(created.has("customerCenterNumber")).isTrue();
+        assertThat(created.path("customerCenterNumber").isNull()).isTrue();
+        assertThat(created.has("optOutNumber")).isTrue();
+        assertThat(created.path("optOutNumber").isNull()).isTrue();
         assertThat(created.path("projectCount").asLong()).isEqualTo(1);
         assertThat(created.path("adminAssigned").asBoolean()).isFalse();
         assertThat(created.path("unassignedDatasetTypes")).hasSize(3); // Phase 1 types (RCS deferred)

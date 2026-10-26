@@ -269,6 +269,19 @@ export interface RecallInfo {
   reason: string;
 }
 
+/** The approver's revision request the current round works on (contract §29). */
+export interface RevisionInfo {
+  requestedBy: number | null;
+  requestedAt: string;
+  /** The round that was sent back. */
+  round: number;
+  reason: string;
+  contentKey: string;
+  contentTitle: string | null;
+  location: string | null;
+  expectation: string;
+}
+
 export interface ParentRef {
   requestId: string;
   contentKey: string | null;
@@ -323,6 +336,7 @@ export interface RequestDetail extends RequestSummary {
   target: string | null;
   background: string | null;
   recall: RecallInfo | null;
+  revision: RevisionInfo | null;
   parent: ParentRef | null;
   contents: Content[];
   opinions: Opinion[];

@@ -44,6 +44,7 @@ export type {
   RcsCard,
   RcsPayload,
   RecallInfo,
+  RevisionInfo,
   RequestAction,
   RequestCreate,
   RequestDetail,
@@ -106,11 +107,12 @@ export {
 } from "./api/request-queries";
 export { locksDiffer } from "./model/locks";
 export {
-  SMS_CUSTOMER_CENTER_LINE,
-  SMS_OPT_OUT_LINE,
+  SMS_NUMBER_UNSET,
   eucKrEncodable,
   smsBytes,
   smsFullText,
+  smsMissingNumbers,
+  smsPreviewText,
   textBytes,
   textChars,
   unsupportedChars,
@@ -124,6 +126,7 @@ export {
   smsKind,
 } from "./model/channel-spec";
 export type { AlimtalkCheck, Measure, SmsCheck, SmsKind } from "./model/channel-spec";
+export type { SmsMissingNumbers, SmsNoticeNumbers } from "./model/sms";
 export { bundleVariableValues, completedCopyText, messageBodyText } from "./model/bundle";
 export {
   archiveKeys,

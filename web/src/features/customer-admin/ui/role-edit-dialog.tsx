@@ -16,6 +16,8 @@ import {
   toggleRole,
   type RoleMatrix,
 } from "../model/role-matrix";
+import { removedRoles, roleRemovalProblem } from "../model/role-removal";
+import { useImpactLoader } from "../model/use-impact-loader";
 
 export interface RoleEditDialogProps {
   open: boolean;
@@ -37,6 +39,30 @@ function RoleEditBody({ onClose, customer, projects, member }: RoleEditDialogPro
   const client = useQueryClient();
   const [matrix, setMatrix] = useState<RoleMatrix>(() => initialRoleMatrix(projects, member.projects));
   const server = useServerError("역할을 저장하지 못했습니다");
+  const loadImpact = useImpactLoader(customer.id);
+
+  /** Same immediate check as the 구성원 modal (QA_013): a saved role this user cannot lose now stays checked. */
+  const change = async (project: Project, next: RoleMatrix[number]) => {
+    const saved = member.projects.find((m) => m.projectId === project.id)?.roles ?? [];
+    const removed = removedRoles(saved, matrix[project.id] ?? [], next);
+    if (removed.length) {
+      const impact = await loadImpact(member.user.id);
+      const problem = impact
+        ? roleRemovalProblem(impact, {
+            name: member.user.name,
+            projectId: project.id,
+            removed,
+            approvalEnabled: customer.approvalEnabled,
+            otherApprover: false,
+          })
+        : null;
+      if (problem) {
+        toast(`${project.name}: ${problem}`);
+        return;
+      }
+    }
+    setMatrix((m) => ({ ...m, [project.id]: next }));
+  };
 
   const submit = async () => {
     const problem = roleMatrixProblem(matrix);
@@ -91,9 +117,7 @@ function RoleEditBody({ onClose, customer, projects, member }: RoleEditDialogPro
                       checked={cells[role].checked}
                       disabled={cells[role].disabled}
                       title={cells[role].title}
-                      onChange={(e) =>
-                        setMatrix((m) => ({ ...m, [p.id]: toggleRole(m[p.id] ?? [], role, e.target.checked) }))
-                      }
+                      onChange={(e) => void change(p, toggleRole(matrix[p.id] ?? [], role, e.target.checked))}
                     />
                   </td>
                 ))}

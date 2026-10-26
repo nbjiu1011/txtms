@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/shared/api";
-import { UPLOAD_STATE_LABEL, classifyUploadError, uploadAll, withoutFile, type UploadItem } from "./upload-queue";
+import {
+  ATTACHMENT_MAX_FILE_BYTES,
+  UPLOAD_STATE_LABEL,
+  classifyUploadError,
+  uploadAll,
+  withoutFile,
+  type UploadItem,
+} from "./upload-queue";
 
 const file = (name: string) => new File(["x"], name);
 
@@ -52,6 +59,31 @@ describe("uploadAll", () => {
     });
     expect(items.map((i) => i.fileId)).toEqual([77, null]);
     expect(withoutFile(items, 77).map((i) => i.name)).toEqual(["bad.exe"]);
+  });
+
+  it("fails a file over 20MB at once without sending it; exactly 20MB is sent (QA_012)", async () => {
+    let n = 0;
+    const sized = (name: string, size: number) => {
+      const f = new File(["x"], name);
+      Object.defineProperty(f, "size", { value: size });
+      return f;
+    };
+    const sent: string[] = [];
+    const items = await uploadAll([sized("limit.pdf", ATTACHMENT_MAX_FILE_BYTES), sized("over.pdf", ATTACHMENT_MAX_FILE_BYTES + 1)], {
+      nextId: () => ++n,
+      upload: async (f) => {
+        sent.push(f.name);
+        return f.name;
+      },
+      onItem: () => {},
+      onUploaded: () => {},
+    });
+    expect(ATTACHMENT_MAX_FILE_BYTES).toBe(20_971_520);
+    expect(sent).toEqual(["limit.pdf"]);
+    expect(items.map((i) => [i.state, i.error])).toEqual([
+      ["done", null],
+      ["failed", "파일당 최대 20MB입니다"],
+    ]);
   });
 
   it("labels states with the reference wording", () => {

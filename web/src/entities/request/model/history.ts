@@ -8,13 +8,13 @@ export type HistoryRow =
   | { kind: "entry"; entry: HistoryEntry; content: boolean; key: string };
 
 /**
- * Merged timeline (oldest first) with a round separator before the first entry and whenever the
- * round changes (reference `vHist`).
+ * Merged timeline, newest first (the exact reverse of the time order, QA request), with a round separator heading
+ * each run of entries of one round (reference `vHist`).
  */
 export function buildHistoryTimeline(entries: readonly HistoryEntry[], filter: HistoryFilter): HistoryRow[] {
   const sorted = entries
     .map((entry, index) => ({ entry, index }))
-    .sort((a, b) => Date.parse(a.entry.at) - Date.parse(b.entry.at) || a.index - b.index)
+    .sort((a, b) => Date.parse(b.entry.at) - Date.parse(a.entry.at) || b.index - a.index)
     .map((x) => x.entry)
     .filter((e) => filter === "all" || (filter === "request" ? e.contentKey === null : e.contentKey !== null));
   const rows: HistoryRow[] = [];

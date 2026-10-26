@@ -36,6 +36,8 @@ const opsCustomer = (patch: Partial<OpsCustomer> = {}): OpsCustomer => ({
   sample: false,
   notifyChannel: "IN_APP",
   dueSoonDays: 3,
+  customerCenterNumber: null,
+  optOutNumber: null,
   createdAt: "2026-10-07T01:00:00Z",
   createdBy: 5,
   createdByName: "정우진",

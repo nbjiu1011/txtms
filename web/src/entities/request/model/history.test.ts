@@ -24,17 +24,17 @@ const entries = [
 ];
 
 describe("buildHistoryTimeline", () => {
-  it("sorts oldest first and inserts a round separator before each round", () => {
-    expect(shape(buildHistoryTimeline(entries, "all"))).toEqual(["R1", 1, 2, 3, "R2", 4, 5]);
+  it("sorts newest first and heads each round with a separator", () => {
+    expect(shape(buildHistoryTimeline(entries, "all"))).toEqual(["R2", 5, 4, "R1", 3, 2, 1]);
   });
 
   it("filters the request log (no content key)", () => {
-    expect(shape(buildHistoryTimeline(entries, "request"))).toEqual(["R1", 1, 2, "R2", 4]);
+    expect(shape(buildHistoryTimeline(entries, "request"))).toEqual(["R2", 4, "R1", 2, 1]);
   });
 
   it("filters the content log and marks content entries", () => {
     const rows = buildHistoryTimeline(entries, "content");
-    expect(shape(rows)).toEqual(["R1", 3, "R2", 5]);
+    expect(shape(rows)).toEqual(["R2", 5, "R1", 3]);
     expect(rows.every((r) => r.kind === "round" || r.content)).toBe(true);
   });
 
@@ -43,12 +43,12 @@ describe("buildHistoryTimeline", () => {
       [entry(1, "2026-10-01T00:00:00Z", 1), entry(2, "2026-10-02T00:00:00Z", 2), entry(3, "2026-10-03T00:00:00Z", 1)],
       "all",
     );
-    expect(shape(rows)).toEqual(["R1", 1, "R2", 2, "R1", 3]);
+    expect(shape(rows)).toEqual(["R1", 3, "R2", 2, "R1", 1]);
   });
 
-  it("keeps the API order for equal times", () => {
+  it("reverses the API order for equal times (the later record first)", () => {
     const rows = buildHistoryTimeline([entry(9, "2026-10-01T00:00:00Z", 1), entry(8, "2026-10-01T00:00:00Z", 1)], "all");
-    expect(shape(rows)).toEqual(["R1", 9, 8]);
+    expect(shape(rows)).toEqual(["R1", 8, 9]);
   });
 
   it("is empty without entries", () => {

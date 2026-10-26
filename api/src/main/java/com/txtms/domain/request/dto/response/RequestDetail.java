@@ -19,6 +19,8 @@ public record RequestDetail(
         String target,
         String background,
         Recall recall,
+        /** The approver's revision request the current round answers (§29); null otherwise. */
+        Revision revision,
         Parent parent,
         List<ContentResponse> contents,
         List<OpinionResponse> opinions,
@@ -35,6 +37,10 @@ public record RequestDetail(
         int variablesRevision) {
 
     public record Recall(Long requestedBy, Instant requestedAt, String reason) {
+    }
+
+    public record Revision(Long requestedBy, Instant requestedAt, int round, String reason, String contentKey,
+            String contentTitle, String location, String expectation) {
     }
 
     public record Parent(String requestId, String contentKey) {

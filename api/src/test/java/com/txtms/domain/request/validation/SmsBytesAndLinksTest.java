@@ -8,8 +8,7 @@ import org.junit.jupiter.api.Test;
 
 class SmsBytesAndLinksTest {
 
-    private static final String CC = "고객센터 1588-0000";
-    private static final String OPT = "무료 수신거부 080-000-0000";
+    private static final SmsNotices NOTICES = new SmsNotices("1588-0000", "080-000-0000");
 
     @Test
     void asciiCountsOneAndOtherCodePointsTwo() {
@@ -44,10 +43,24 @@ class SmsBytesAndLinksTest {
     @Test
     void noticeLinesAreAppendedOnTheirOwnLine() {
         // "\n고객센터 1588-0000" = 1 + 8 + 1 + 9 = 19, "\n무료 수신거부 080-000-0000" = 27
-        assertThat(SmsBytes.smsBytes("", true, false, CC, OPT)).isEqualTo(19);
-        assertThat(SmsBytes.smsBytes("", false, true, CC, OPT)).isEqualTo(27);
-        assertThat(SmsBytes.smsBytes("안녕", true, true, CC, OPT)).isEqualTo(4 + 19 + 27);
-        assertThat(SmsBytes.smsBytes("안녕", false, false, CC, OPT)).isEqualTo(4);
+        assertThat(SmsBytes.smsBytes("", true, false, NOTICES)).isEqualTo(19);
+        assertThat(SmsBytes.smsBytes("", false, true, NOTICES)).isEqualTo(27);
+        assertThat(SmsBytes.smsBytes("안녕", true, true, NOTICES)).isEqualTo(4 + 19 + 27);
+        assertThat(SmsBytes.smsBytes("안녕", false, false, NOTICES)).isEqualTo(4);
+        assertThat(SmsBytes.fullText("안녕", true, true, NOTICES))
+                .isEqualTo("안녕\n고객센터 1588-0000\n무료 수신거부 080-000-0000");
+    }
+
+    @Test
+    void noticeLinesUseTheCustomersNumberAndAreLeftOutWithoutOne() {
+        SmsNotices own = new SmsNotices("02-123-4567", " 080-1234-5678 ");
+        assertThat(own.customerCenterLine()).isEqualTo("고객센터 02-123-4567");
+        assertThat(own.optOutLine()).isEqualTo("무료 수신거부 080-1234-5678");
+        // "\n고객센터 02-123-4567" = 21, "\n무료 수신거부 080-1234-5678" = 28
+        assertThat(SmsBytes.smsBytes("안녕", true, true, own)).isEqualTo(4 + 21 + 28);
+        assertThat(SmsBytes.fullText("안녕", true, true, SmsNotices.NONE)).isEqualTo("안녕");
+        assertThat(SmsBytes.smsBytes("안녕", true, true, new SmsNotices("", "080-000-0000"))).isEqualTo(4 + 27);
+        assertThat(new SmsNotices(" ", null)).isEqualTo(SmsNotices.NONE);
     }
 
     @Test

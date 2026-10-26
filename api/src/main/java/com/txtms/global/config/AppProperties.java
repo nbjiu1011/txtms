@@ -23,7 +23,6 @@ public record AppProperties(
         Content content,
         ChannelSpec channelSpec,
         Bulk bulk,
-        Sms sms,
         Correction correction,
         Reminder reminder) {
 
@@ -102,10 +101,6 @@ public record AppProperties(
 
     /** XLSX bulk registration limits. */
     public record Bulk(int maxRows, DataSize maxFileSize) {
-    }
-
-    /** Notice lines appended to SMS bodies when the flags are set (counted in the LMS byte limit). */
-    public record Sms(String customerCenterLine, String optOutLine) {
     }
 
     /**

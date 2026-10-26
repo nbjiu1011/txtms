@@ -12,7 +12,8 @@ import tools.jackson.databind.JsonNode;
  * Channel specification checks (Alimtalk body/buttons, SMS/LMS bytes, EUC-KR characters). They only ever produce
  * warnings: exceeding a channel limit or using a character EUC-KR cannot represent never blocks saving, submitting,
  * completing or bulk registration. Counting is on the stored text (variable tokens not substituted): characters are
- * Unicode code points, SMS bytes follow {@link SmsBytes} including the enabled notice lines.
+ * Unicode code points, SMS bytes follow {@link SmsBytes} including the enabled notice lines with the request
+ * customer's numbers ({@link SmsNotices}). A notice flag without the customer's number is also a warning.
  */
 public final class ChannelSpecCheck {
 
@@ -20,18 +21,20 @@ public final class ChannelSpecCheck {
     public record Spec(int bodyMaxChars, int buttonsMax, int buttonNameMaxChars, int smsMaxBytes, int lmsMaxBytes) {
     }
 
-    private final Spec spec;
-    private final String customerCenterLine;
-    private final String optOutLine;
+    public static final String CUSTOMER_CENTER_MISSING = "고객센터 번호 미설정 (고객사 설정에서 등록)";
+    public static final String OPT_OUT_MISSING = "수신거부 번호 미설정 (고객사 설정에서 등록)";
 
-    public ChannelSpecCheck(Spec spec, String customerCenterLine, String optOutLine) {
+    private final Spec spec;
+
+    public ChannelSpecCheck(Spec spec) {
         this.spec = spec;
-        this.customerCenterLine = customerCenterLine;
-        this.optOutLine = optOutLine;
     }
 
-    /** Warning texts for one payload, without the content label. Empty for types without a channel spec. */
-    public List<String> warnings(ContentType type, JsonNode payload) {
+    /**
+     * Warning texts for one payload, without the content label. Empty for types without a channel spec.
+     * {@code notices}: SMS notice numbers of the request's customer.
+     */
+    public List<String> warnings(ContentType type, JsonNode payload, SmsNotices notices) {
         List<String> warnings = new ArrayList<>();
         if (type == ContentType.ALIMTALK) {
             int body = chars(str(payload, "body"));
@@ -50,8 +53,9 @@ public final class ChannelSpecCheck {
                 }
             }
         } else if (type == ContentType.SMS) {
-            String text = SmsBytes.fullText(str(payload, "body"), payload.path("customerCenter").asBoolean(false),
-                    payload.path("optOut").asBoolean(false), customerCenterLine, optOutLine);
+            boolean customerCenter = payload.path("customerCenter").asBoolean(false);
+            boolean optOut = payload.path("optOut").asBoolean(false);
+            String text = SmsBytes.fullText(str(payload, "body"), customerCenter, optOut, notices);
             int bytes = SmsBytes.bytes(text);
             if (bytes > spec.lmsMaxBytes()) {
                 warnings.add(String.format(Locale.ROOT, "LMS %,d바이트 초과 (%,d바이트)", spec.lmsMaxBytes(), bytes));
@@ -62,6 +66,12 @@ public final class ChannelSpecCheck {
             List<String> unsupported = SmsBytes.unsupported(text);
             if (!unsupported.isEmpty()) {
                 warnings.add("EUC-KR로 표현할 수 없는 문자: " + String.join(", ", unsupported));
+            }
+            if (customerCenter && notices.customerCenterNumber() == null) {
+                warnings.add(CUSTOMER_CENTER_MISSING);
+            }
+            if (optOut && notices.optOutNumber() == null) {
+                warnings.add(OPT_OUT_MISSING);
             }
         }
         return warnings;

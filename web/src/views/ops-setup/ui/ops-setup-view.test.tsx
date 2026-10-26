@@ -21,6 +21,8 @@ const customer = (id: number, name: string, patch: Partial<OpsCustomer> = {}): O
   sample: false,
   notifyChannel: "IN_APP",
   dueSoonDays: 3,
+  customerCenterNumber: null,
+  optOutNumber: null,
   createdAt: "2026-10-01T01:00:00Z",
   createdBy: 5,
   createdByName: "정우진",

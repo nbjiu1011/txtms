@@ -15,7 +15,8 @@ class BulkRowValidatorTest {
 
     private final JsonMapper json = JsonMapper.builder().build();
     private final BulkRowValidator validator = new BulkRowValidator(new ChannelSpecCheck(
-            new ChannelSpecCheck.Spec(1000, 5, 14, 90, 2000), "고객센터 1588-0000", "무료 수신거부 080-000-0000"));
+            new ChannelSpecCheck.Spec(1000, 5, 14, 90, 2000)));
+    private static final SmsNotices NOTICES = new SmsNotices("1588-0000", "080-000-0000");
 
     private java.util.List<String> alimtalk(String payload) {
         return validator.validate(ContentType.ALIMTALK, json.readTree(payload), Set.of("HB_POINT_01"),
@@ -43,7 +44,7 @@ class BulkRowValidatorTest {
         String over = "{\"templateCode\":\"HB_POINT_01\",\"body\":\"" + "가".repeat(1001) + "\",\"buttons\":"
                 + "[{\"name\":\"" + "버".repeat(15) + "\",\"link\":\"ftp://a.kr\"}]}";
         assertThat(alimtalk(over)).containsExactly("링크는 http 또는 https");
-        assertThat(validator.warnings(ContentType.ALIMTALK, json.readTree(over)))
+        assertThat(validator.warnings(ContentType.ALIMTALK, json.readTree(over), NOTICES))
                 .containsExactly("본문 1,000자 초과 (1,001자)", "버튼명 14자 초과 (" + "버".repeat(15) + ")");
         assertThat(alimtalk("{\"templateCode\":\"HB_POINT_01\",\"body\":\"#{nope}\",\"buttons\":[]}"))
                 .containsExactly("미등록 변수 nope");
@@ -64,9 +65,22 @@ class BulkRowValidatorTest {
                 + "\"optOut\":true}";
         assertThat(sms(lms)).isEmpty();
         assertThat(sms(over)).isEmpty();
-        assertThat(validator.warnings(ContentType.SMS, json.readTree(lms)))
+        assertThat(validator.warnings(ContentType.SMS, json.readTree(lms), NOTICES))
                 .containsExactly("SMS 90바이트 초과 — LMS 예상 전환 (2,000바이트)");
-        assertThat(validator.warnings(ContentType.SMS, json.readTree(over)))
+        assertThat(validator.warnings(ContentType.SMS, json.readTree(over), NOTICES))
                 .containsExactly("LMS 2,000바이트 초과 (2,001바이트)");
+    }
+
+    @Test
+    void anOptOutRowWithoutTheCustomersNumberIsWarnedNotRefused() {
+        // 1,974 + "\n무료 수신거부 080-1234-5678" (28) = 2,002 bytes with the customer's own number
+        String row = "{\"sender\":\"\",\"body\":\"" + "a".repeat(1974) + "\",\"customerCenter\":false,\"optOut\":true}";
+        assertThat(validator.warnings(ContentType.SMS, json.readTree(row), new SmsNotices(null, "080-1234-5678")))
+                .containsExactly("LMS 2,000바이트 초과 (2,002바이트)");
+        // no number: the line is left out (1,974 bytes) and the row only gets a warning
+        assertThat(sms(row)).isEmpty();
+        assertThat(validator.warnings(ContentType.SMS, json.readTree(row), SmsNotices.NONE))
+                .containsExactly("SMS 90바이트 초과 — LMS 예상 전환 (1,974바이트)",
+                        "수신거부 번호 미설정 (고객사 설정에서 등록)");
     }
 }

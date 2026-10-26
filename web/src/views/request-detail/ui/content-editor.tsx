@@ -10,6 +10,7 @@ import {
   checkSms,
   normalizePayload,
   removeAlimtalkButton,
+  smsMissingNumbers,
   type AlimtalkPayload,
   type ChannelSpec,
   type Content,
@@ -17,6 +18,7 @@ import {
   type ContentType,
   type FreeformPayload,
   type RcsPayload,
+  type SmsNoticeNumbers,
   type SmsPayload,
 } from "@/entities/request";
 import type { Project } from "@/entities/project";
@@ -51,6 +53,8 @@ export interface ContentEditorProps {
   channelSpec?: ChannelSpec | null;
   /** Current variable values for the expected length (unknown `#{key}` stay as typed). */
   values?: ReadonlyMap<string, string>;
+  /** The request customer's SMS notice numbers (고객사 설정); a missing one cannot be turned on. */
+  smsNumbers?: SmsNoticeNumbers | null;
 }
 
 interface SpecProps {
@@ -63,7 +67,7 @@ interface SpecProps {
  * payload path) so the variable picker can insert at the caret of the last focused field.
  */
 export function ContentEditor(props: ContentEditorProps) {
-  const { requestId, type, content, project, disabled, onPayload, attachments, images, values } = props;
+  const { requestId, type, content, project, disabled, onPayload, attachments, images, values, smsNumbers } = props;
   const payload = normalizePayload(type, content.payload);
   const edit = disabled ? undefined : onPayload;
   const spec = props.channelSpec ?? null;
@@ -87,6 +91,7 @@ export function ContentEditor(props: ContentEditorProps) {
           onPayload={edit}
           spec={spec}
           values={values}
+          numbers={smsNumbers ?? null}
         />
       );
     case "RCS":
@@ -188,11 +193,43 @@ function AlimtalkFields({ payload, project, disabled, onPayload, spec, values }:
   );
 }
 
-type SmsFieldsProps = FieldsProps<SmsPayload> & SpecProps;
+type SmsFieldsProps = FieldsProps<SmsPayload> & SpecProps & { numbers: SmsNoticeNumbers | null };
 
-function SmsFields({ payload, disabled, onPayload, spec, values }: SmsFieldsProps) {
+type NoticeKey = "customerCenter" | "optOut";
+
+const NUMBER_HINT: Record<NoticeKey, string> = {
+  customerCenter: "고객사 설정에서 고객센터 번호를 등록하세요",
+  optOut: "고객사 설정에서 수신거부 번호를 등록하세요",
+};
+
+function SmsFields({ payload, disabled, onPayload, spec, values, numbers }: SmsFieldsProps) {
   const id = useId();
-  const check = checkSms(payload, spec?.sms ?? null, values);
+  const check = checkSms(payload, numbers, spec?.sms ?? null, values);
+  const missing = smsMissingNumbers(numbers);
+  const editable = !disabled && !!onPayload;
+  // a notice without a number cannot be turned on; one already on (older content) can only be turned off
+  const notice = (key: NoticeKey) => {
+    const hint = missing[key] && (editable || payload[key]) ? NUMBER_HINT[key] : null;
+    return {
+      checkbox: {
+        checked: payload[key],
+        disabled: disabled || (missing[key] && !payload[key]),
+        readOnly: !onPayload,
+        "aria-describedby": hint ? `${id}-${key}-hint` : undefined,
+        onChange: (e: { target: { checked: boolean } }) => {
+          if (e.target.checked && missing[key]) return;
+          onPayload?.({ ...payload, [key]: e.target.checked });
+        },
+      },
+      hint: hint ? (
+        <div id={`${id}-${key}-hint`} className={styles.faintSmall}>
+          {hint}
+        </div>
+      ) : null,
+    };
+  };
+  const center = notice("customerCenter");
+  const optOut = notice("optOut");
   return (
     <>
       {/* optional free text: the service never sends, so there is no registered-number list */}
@@ -212,21 +249,11 @@ function SmsFields({ payload, disabled, onPayload, spec, values }: SmsFieldsProp
         <SmsCounter check={check} />
       </Field>
       <div className={styles.chkRow}>
-        <Checkbox
-          label="고객센터 안내 포함"
-          checked={payload.customerCenter}
-          disabled={disabled}
-          readOnly={!onPayload}
-          onChange={(e) => onPayload?.({ ...payload, customerCenter: e.target.checked })}
-        />
-        <Checkbox
-          label="수신거부 안내 포함"
-          checked={payload.optOut}
-          disabled={disabled}
-          readOnly={!onPayload}
-          onChange={(e) => onPayload?.({ ...payload, optOut: e.target.checked })}
-        />
+        <Checkbox label="고객센터 안내 포함" {...center.checkbox} />
+        <Checkbox label="수신거부 안내 포함" {...optOut.checkbox} />
       </div>
+      {center.hint}
+      {optOut.hint}
       {spec ? <SpecNotes notes={smsNotes(check, spec.sms)} /> : null}
       <ChannelSpecNotice />
     </>

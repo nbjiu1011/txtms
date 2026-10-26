@@ -490,13 +490,24 @@ class CompletionIntegrationTest extends IntegrationTestBase {
             assertThat(h.get("detail")).isEqualTo("승인자 수정 요청으로 2차 검수 시작");
             assertThat(h.get("round")).isEqualTo(2);
         });
-        assertThat(recipients(id, "INFO", "승인 시나리오 수정 요청: 맞춤법 오류"))
+        assertThat(recipients(id, "INFO", "승인 시나리오 수정 요청: 맞춤법 오류 · 위치: C1 첫 문장 · 기대 내용: 띄어쓰기 수정"))
                 .containsExactlyInAnyOrder(req.userId(), revId, leadId);
+        // the request shows the revision request during round 2 (§29), to everyone who opens it
+        JsonNode revision = revised.path("revision");
+        assertThat(revision.path("requestedBy").asLong()).isEqualTo(approverId);
+        assertThat(revision.path("round").asInt()).isEqualTo(1);
+        assertThat(revision.path("reason").asString()).isEqualTo("맞춤법 오류");
+        assertThat(revision.path("contentKey").asString()).isEqualTo("C1");
+        assertThat(revision.path("contentTitle").isNull()).isFalse();
+        assertThat(revision.path("location").asString()).isEqualTo("첫 문장");
+        assertThat(revision.path("expectation").asString()).isEqualTo("띄어쓰기 수정");
+        assertThat(revision.path("requestedAt").isNull()).isFalse();
+        assertThat(getJson(req, url).path("revision").path("reason").asString()).isEqualTo("맞춤법 오류");
         assertThat(viewIds(approver, t, "APPROVAL_PROCESSED")).contains(id);
         assertThat(actions(rev, id)).contains("COMPLETE", "EDIT_CONTENT");
 
         // ---- complete again and approve
-        complete(rev, id, 200);
+        assertThat(complete(rev, id, 200).path("revision").isNull()).isTrue();
         JsonNode approved = expect(200, approver, post(url + "/approve"),
                 Map.of("rowVersion", rowVersion(approver, id)));
         assertThat(approved.path("status").asString()).isEqualTo("APPROVED");

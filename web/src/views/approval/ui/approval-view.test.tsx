@@ -27,6 +27,7 @@ function fakeServer(counts: Record<string, number>) {
       ...requestListU1.content[0],
       id: `REQ-${view}-${i + 1}`,
       title: `${view} ${i + 1}`,
+      ...(i === 0 ? { urgency: "URGENT" as const, overdue: true } : { urgency: "NORMAL" as const, overdue: false }),
     }));
     const body: Page<RequestSummary> = {
       content: all.slice(page * size, page * size + size),
@@ -116,5 +117,21 @@ describe("ApprovalView paging", () => {
       expect(within(queue).queryByRole("button", { name: "이전" })).toBeNull();
     });
     expect(within(queue).queryByText("APPROVAL_QUEUE 21")).toBeNull();
+  });
+
+  it("both tables show type, requester, reviewers and the 긴급·지연 tags like the request list (QA_012)", async () => {
+    fakeServer({ APPROVAL_QUEUE: 2, APPROVAL_PROCESSED: 1 });
+    setup();
+    for (const [label, title] of [
+      ["승인 대기", "APPROVAL_QUEUE 1"],
+      ["내가 처리한 요청", "APPROVAL_PROCESSED 1"],
+    ]) {
+      const table = await screen.findByRole("table", { name: label });
+      const headers = within(table).getAllByRole("columnheader").map((h) => h.textContent);
+      expect(headers).toEqual(expect.arrayContaining(["유형", "요청자", "주담당 / 배정 검수자", "확정 납기"]));
+      const row = (await within(table).findByText(title)).closest("tr") as HTMLElement;
+      expect(within(row).getByText("긴급")).toBeTruthy();
+      expect(within(row).getByText("지연")).toBeTruthy();
+    }
   });
 });

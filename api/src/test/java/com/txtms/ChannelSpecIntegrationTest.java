@@ -103,6 +103,9 @@ class ChannelSpecIntegrationTest extends IntegrationTestBase {
         Tenant t = newTenant();
         Login req = login(t.requester());
         String id = draft(req, t, "SMS");
+        Login admin = login(t.admin());
+        expect(200, admin, patch("/api/customers/" + t.customerId() + "/settings"), Map.of(
+                "customerCenterNumber", "1588-0000", "optOutNumber", "080-000-0000"));
         // 1,974 + 2 + 2 + "\n고객센터 1588-0000" (19) + "\n무료 수신거부 080-000-0000" (27) = 2,024 bytes
         expect(200, req, put("/api/requests/" + id + "/contents/C1"), Map.of("payload", Map.of(
                 "sender", "1588-0000", "body", "a".repeat(1974) + "똠😀", "customerCenter", true, "optOut", true)));
@@ -110,6 +113,13 @@ class ChannelSpecIntegrationTest extends IntegrationTestBase {
         assertThat(check.path("ok").asBoolean()).isTrue();
         assertThat(strings(check.path("warnings"))).containsExactly("C1 콘텐츠 1: LMS 2,000바이트 초과 (2,024바이트)",
                 "C1 콘텐츠 1: EUC-KR로 표현할 수 없는 문자: 똠, 😀");
+
+        // the lines carry the customer's own numbers (§28): "\n고객센터 02-123-4567" (21) + "\n무료 수신거부
+        // 080-1234-5678" (28) = 1,978 + 49 = 2,027 bytes
+        expect(200, admin, patch("/api/customers/" + t.customerId() + "/settings"), Map.of(
+                "customerCenterNumber", "02-123-4567", "optOutNumber", "080-1234-5678"));
+        check = expect(200, req, post("/api/requests/" + id + "/submit-check"), null);
+        assertThat(strings(check.path("warnings"))).first().isEqualTo("C1 콘텐츠 1: LMS 2,000바이트 초과 (2,027바이트)");
 
         // a failing rule fails the check while the warnings are still reported (84 + "#{nope}" 7 = 91 bytes)
         expect(200, req, put("/api/requests/" + id + "/contents/C1"), Map.of("payload", Map.of(
@@ -127,5 +137,45 @@ class ChannelSpecIntegrationTest extends IntegrationTestBase {
         assertThat(check.path("ok").asBoolean()).isTrue();
         assertThat(check.path("warnings")).isEmpty();
         expect(200, req, post("/api/requests/" + id + "/submit"), Map.of("rowVersion", rowVersion(req, id)));
+    }
+
+    @Test
+    void noticeFlagsWithoutTheCustomersNumbersWarnAndLeaveTheLinesOut() throws Exception {
+        Tenant t = newTenant(); // a new customer has no SMS notice numbers
+        Login req = login(t.requester());
+        String id = draft(req, t, "SMS");
+        // 85 bytes without the lines: a short SMS (with them it would be 85 + 19 + 27 = 131)
+        expect(200, req, put("/api/requests/" + id + "/contents/C1"), Map.of("payload", Map.of(
+                "sender", "", "body", "a".repeat(85), "customerCenter", true, "optOut", true)));
+        JsonNode check = expect(200, req, post("/api/requests/" + id + "/submit-check"), null);
+        assertThat(check.path("ok").asBoolean()).isTrue();
+        assertThat(strings(check.path("warnings"))).containsExactly(
+                "C1 콘텐츠 1: 고객센터 번호 미설정 (고객사 설정에서 등록)", "C1 콘텐츠 1: 수신거부 번호 미설정 (고객사 설정에서 등록)");
+
+        // one number set: only the other is warned, and the set line counts (85 + 27 = 112 bytes)
+        expect(200, login(t.admin()), patch("/api/customers/" + t.customerId() + "/settings"), Map.of(
+                "optOutNumber", "080-000-0000"));
+        check = expect(200, req, post("/api/requests/" + id + "/submit-check"), null);
+        assertThat(strings(check.path("warnings"))).containsExactly(
+                "C1 콘텐츠 1: SMS 90바이트 초과 — LMS 예상 전환 (112바이트)",
+                "C1 콘텐츠 1: 고객센터 번호 미설정 (고객사 설정에서 등록)");
+
+        // warnings only: submit and review completion go through
+        JsonNode submitted = expect(200, req, post("/api/requests/" + id + "/submit"),
+                Map.of("rowVersion", rowVersion(req, id)));
+        assertThat(submitted.path("status").asString()).isEqualTo("WAITING");
+        Login lead = login(t.lead());
+        long reviewer = userId(t.reviewer());
+        Map<String, Object> assignment = new LinkedHashMap<>();
+        assignment.put("reviewerIds", List.of(reviewer));
+        assignment.put("primaryReviewerId", reviewer);
+        assignment.put("dueDate", "2026-12-15");
+        assignment.put("reason", "일정 조정");
+        assignment.put("rowVersion", rowVersion(lead, id));
+        expect(200, lead, post("/api/requests/" + id + "/assignment"), assignment);
+        Login rev = login(t.reviewer());
+        JsonNode completed = expect(200, rev, post("/api/requests/" + id + "/complete"),
+                Map.of("rowVersion", rowVersion(rev, id)));
+        assertThat(completed.path("status").asString()).isEqualTo("REVIEW_COMPLETED");
     }
 }

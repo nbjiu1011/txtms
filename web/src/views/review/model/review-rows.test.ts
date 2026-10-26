@@ -13,7 +13,7 @@ describe("review screen rows", () => {
     expect(reviewSubTabs({ reviewer: false, lead: false })).toEqual([]);
   });
 
-  it("내 검수: primary vs co-reviewer role, volume and due tags", () => {
+  it("내 검수: primary vs co-reviewer role, volume and the shared column fields (QA_012)", () => {
     const r = summary({
       id: "REQ-1",
       primaryReviewerId: 2,
@@ -29,12 +29,16 @@ describe("review screen rows", () => {
       role: "주담당",
       round: "2차",
       volume: "1,240자, 페이지 6",
-      due: "10월 9일",
-      dueTag: "지연",
+      type: r.type,
+      requesterId: r.requesterId,
+      primaryReviewerId: 2,
+      reviewerIds: [2, 6],
+      dueDate: "2026-10-09",
+      urgency: r.urgency,
+      overdue: true,
+      dueSoon: true,
     });
     expect(toMyReviewRow(r, 6).role).toBe("공동 검수");
-    expect(toMyReviewRow({ ...r, overdue: false }, 6).dueTag).toBe("임박");
-    expect(toMyReviewRow({ ...r, overdue: false, dueSoon: false }, 6).dueTag).toBeNull();
   });
 
   it("marks a pending recall and names untitled requests", () => {

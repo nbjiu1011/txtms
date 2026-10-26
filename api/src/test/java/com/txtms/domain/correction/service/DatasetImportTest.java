@@ -52,7 +52,7 @@ public class DatasetImportTest {
                 row(6, "z", null, null, "(", "a"),
                 row(7, "w", null, null, "(a)", "$3"),
                 row(8, "v", "a", null, null, "x"),
-                row(9, "u", "a".repeat(501), null, null, null),
+                row(9, "u", "a".repeat(2001), null, null, null),
                 row(10, "t".repeat(51), "a", null, null, null)), 100))
                 .isInstanceOfSatisfying(BusinessException.class, e -> {
                     assertThat(e.getCode()).isEqualTo(ErrorCode.VALIDATION_FAILED);
@@ -65,9 +65,18 @@ public class DatasetImportTest {
                             "6행: original_pattern 정규식 오류: Unclosed group (위치 1)",
                             "7행: recommended_pattern이 없는 그룹 $3을(를) 참조합니다",
                             "8행: original_expr 규칙의 권장 값은 recommended_expr에 입력하세요",
-                            "9행: original_expr은(는) 최대 500자입니다",
+                            "9행: original_expr은(는) 최대 2000자입니다",
                             "10행: rule_id는 최대 50자입니다");
                 });
+    }
+
+    @Test
+    void expressionsAndPatternsUpTo2000CharactersAreAccepted() {
+        String words = "(" + String.join("|", java.util.Collections.nCopies(400, "가입")) + ")"; // 2,001 chars
+        String pattern = words.substring(0, words.lastIndexOf('|')) + ")"; // ≤ 2,000
+        assertThat(pattern.length()).isLessThanOrEqualTo(2000).isGreaterThan(500);
+        assertThat(DatasetRuleValidator.validate(List.of(row(2, "long", null, null, pattern, "가입")), 100))
+                .hasSize(1);
     }
 
     @Test

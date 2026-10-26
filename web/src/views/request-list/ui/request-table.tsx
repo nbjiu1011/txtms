@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { formatDate } from "@/shared/lib";
-import { Avatar, AvatarStack, Tag } from "@/shared/ui";
+import { Tag } from "@/shared/ui";
 import { DataTable, RowLink, type DataTableColumn, type DataTablePage } from "@/shared/common";
-import { ContentTypeChip, RequestStatusChip, type RequestSummary } from "@/entities/request";
+import { RequestStatusChip, type RequestSummary } from "@/entities/request";
 import type { UserDirectory } from "@/entities/user";
-import styles from "./request-list.module.css";
+import { dueColumn, requesterColumn, reviewersColumn, typeColumn } from "@/widgets/request-columns";
 
 export interface RequestTableProps {
   rows: RequestSummary[];
@@ -46,49 +46,12 @@ export function RequestTable({ rows, users, onOpen, page, onPage, loading, empty
         </span>
       ),
     },
-    { id: "type", name: "유형", width: "100px", cell: (r) => <ContentTypeChip type={r.type} showLabel /> },
+    typeColumn(),
     { id: "status", name: "상태", width: "104px", cell: (r) => <RequestStatusChip status={r.status} /> },
     { id: "round", name: "차수", width: "56px", cell: (r) => `${r.round}차` },
-    {
-      id: "requester",
-      name: "요청자",
-      width: "112px",
-      cell: (r) => {
-        const requester = users.get(r.requesterId);
-        return (
-          <span className={styles.person}>
-            <Avatar name={requester?.name ?? "-"} color={requester?.avatarColor} size={22} />
-            {requester?.name ?? "-"}
-          </span>
-        );
-      },
-    },
-    {
-      id: "reviewers",
-      name: "주담당 / 배정 검수자",
-      width: "160px",
-      cell: (r) => {
-        if (r.primaryReviewerId === null) return <span className={styles.faint}>미배정</span>;
-        const assigned = [r.primaryReviewerId, ...r.reviewerIds.filter((id) => id !== r.primaryReviewerId)];
-        return (
-          <span className={styles.person}>
-            <AvatarStack people={assigned.map((id) => ({ name: users.name(id), color: users.get(id)?.avatarColor }))} />
-            <b className={styles.primaryName}>{users.name(r.primaryReviewerId)}</b>
-          </span>
-        );
-      },
-    },
-    {
-      id: "due",
-      name: "확정 납기",
-      width: "140px",
-      cell: (r) => (
-        <span>
-          {formatDate(r.dueDate)} {r.urgency === "URGENT" ? <Tag variant="hot">긴급</Tag> : null}{" "}
-          {r.overdue ? <Tag variant="hot">지연</Tag> : null}
-        </span>
-      ),
-    },
+    requesterColumn(users),
+    reviewersColumn(users),
+    dueColumn(),
     { id: "submitted", name: "접수일", width: "84px", cell: (r) => formatDate(r.submittedAt) },
   ];
   return (

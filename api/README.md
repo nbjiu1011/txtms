@@ -251,7 +251,11 @@ subject).
   see are `FORBIDDEN` (someone else's draft: `DRAFT_PRIVATE`); other customers and operators get `NOT_FOUND`.
 - Validation lives in `domain/request/validation` (pure classes): `PayloadNormalizer` (strict payload shape + server
   caps on every autosave), `SubmitValidator` (submit rules with the screen wording), `BulkRowValidator`, `SmsBytes`,
-  `Links`, `VariableTokens`. Limits are settings under `app.content`, `app.attachment`, `app.bulk`, `app.sms`.
+  `Links`, `VariableTokens`. Limits are settings under `app.content`, `app.attachment`, `app.bulk`,
+  `app.channel-spec`. The SMS notice lines (`고객센터 {번호}`, `무료 수신거부 {번호}`) use the request customer's
+  numbers from the customer settings (`customerCenterNumber`, `optOutNumber`, passed per check as `SmsNotices`): a line
+  counts towards the bytes only when its flag is on and the number is set; a flag without a number is a warning
+  (`고객센터 번호 미설정 (고객사 설정에서 등록)`), never a block.
 - Request ids come from one atomic upsert on `request_sequences` (`REQ-{YYMM KST}-{seq}`, global counter).
 - Blocked uploads are not stored but leave a `파일 등록 차단` history entry (written in its own transaction).
 

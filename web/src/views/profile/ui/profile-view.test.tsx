@@ -17,6 +17,8 @@ const customer = (id: number, name: string): Customer => ({
   sample: true,
   notifyChannel: "IN_APP",
   dueSoonDays: 3,
+  customerCenterNumber: null,
+  optOutNumber: null,
   createdAt: "2026-10-01T00:00:00Z",
 });
 const project = (id: number, customerId: number, name: string): Project => ({

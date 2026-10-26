@@ -41,6 +41,8 @@ async function mockSignedIn(page: Page) {
           sample: true,
           notifyChannel: "IN_APP",
           dueSoonDays: 2,
+          customerCenterNumber: "1588-0000",
+          optOutNumber: "080-000-0000",
           createdAt: "2026-09-01T00:00:00Z",
         },
       ]),

@@ -16,8 +16,15 @@ export interface Customer {
   sample: boolean;
   notifyChannel: NotifyChannel;
   dueSoonDays: number;
+  /** Number of the SMS 「고객센터」 notice line (`null` = not set: the line cannot be added). */
+  customerCenterNumber: string | null;
+  /** Number of the SMS 「무료 수신거부」 notice line (`null` = not set). */
+  optOutNumber: string | null;
   createdAt: string;
 }
 
 /** Customer admin settings payload (domain and approval usage are read-only). */
-export type CustomerSettingsPatch = Pick<Customer, "name" | "notifyChannel" | "dueSoonDays">;
+export type CustomerSettingsPatch = Pick<
+  Customer,
+  "name" | "notifyChannel" | "dueSoonDays" | "customerCenterNumber" | "optOutNumber"
+>;

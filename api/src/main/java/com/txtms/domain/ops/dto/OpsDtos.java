@@ -48,19 +48,20 @@ public final class OpsDtos {
      * {@code createdByName}: the creator's current name (null when unknown, e.g. seeded customers).
      */
     public record OpsCustomer(long id, String name, String domain, boolean approvalEnabled, boolean active,
-            boolean sample, NotifyChannel notifyChannel, int dueSoonDays, Instant createdAt, Long createdBy,
-            String createdByName, String deactivationReason, long projectCount, long userCount, long requestCount,
-            long activeRequestCount, long completedRequestCount, long sampleRequestCount, boolean adminAssigned,
-            List<UserSummary> admins, List<ContentType> unassignedDatasetTypes) {
+            boolean sample, NotifyChannel notifyChannel, int dueSoonDays, String customerCenterNumber,
+            String optOutNumber, Instant createdAt, Long createdBy, String createdByName, String deactivationReason,
+            long projectCount, long userCount, long requestCount, long activeRequestCount, long completedRequestCount,
+            long sampleRequestCount, boolean adminAssigned, List<UserSummary> admins,
+            List<ContentType> unassignedDatasetTypes) {
 
         public static OpsCustomer of(Customer c, String createdByName, long projectCount, long userCount,
                 long requestCount, long activeRequestCount, long completedRequestCount, long sampleRequestCount,
                 List<UserSummary> admins, List<ContentType> unassigned) {
             return new OpsCustomer(c.getId(), c.getName(), c.getDomain(), c.isApprovalEnabled(), c.isActive(),
-                    c.isSample(), c.getNotifyChannel(), c.getDueSoonDays(), c.getCreatedAt(), c.getCreatedBy(),
-                    createdByName, c.getDeactivationReason(), projectCount, userCount, requestCount, activeRequestCount,
-                    completedRequestCount, sampleRequestCount, !admins.isEmpty(), List.copyOf(admins),
-                    List.copyOf(unassigned));
+                    c.isSample(), c.getNotifyChannel(), c.getDueSoonDays(), c.getCustomerCenterNumber(),
+                    c.getOptOutNumber(), c.getCreatedAt(), c.getCreatedBy(), createdByName, c.getDeactivationReason(),
+                    projectCount, userCount, requestCount, activeRequestCount, completedRequestCount,
+                    sampleRequestCount, !admins.isEmpty(), List.copyOf(admins), List.copyOf(unassigned));
         }
     }
 

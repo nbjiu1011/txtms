@@ -7,6 +7,8 @@ const SPEC: ChannelSpec = {
   sms: { smsMaxBytes: 90, lmsMaxBytes: 2000, encoding: "EUC-KR" },
 };
 const VALUES = new Map([["customer_name", "홍길동"]]);
+const NUMBERS = { customerCenterNumber: "1588-0000", optOutNumber: "080-000-0000" };
+const NO_NUMBERS = { customerCenterNumber: null, optOutNumber: null };
 
 describe("checkAlimtalk", () => {
   it("measures the body raw and with the current variable values", () => {
@@ -50,21 +52,32 @@ describe("checkSms", () => {
   });
 
   it("counts the notice lines and applies variables", () => {
-    const c = checkSms({ body: "#{customer_name}님", customerCenter: true, optOut: false }, SPEC.sms, VALUES);
+    const c = checkSms({ body: "#{customer_name}님", customerCenter: true, optOut: false }, NUMBERS, SPEC.sms, VALUES);
     // raw 16 + 2 + 19, expected 6 + 2 + 19
     expect(c.bytes).toEqual({ raw: 37, expected: 27, hasVariables: true });
     expect(c.kind).toBe("SMS");
     expect(c.unsupported).toEqual([]);
   });
 
+  it("counts the customer's own numbers and leaves out a line without a number", () => {
+    const payload = { body: "a".repeat(60), customerCenter: true, optOut: true };
+    // 60 + newline + 고객센터 02-123-4567 (9 + 1 + 11) + newline + 무료 수신거부 (no number: not counted)
+    const c = checkSms(payload, { customerCenterNumber: "02-123-4567", optOutNumber: null }, SPEC.sms);
+    expect(c.bytes.raw).toBe(60 + 1 + 9 + 11);
+    expect(c.kind).toBe("SMS");
+    expect(checkSms(payload, NUMBERS, SPEC.sms).kind).toBe("LMS");
+    expect(checkSms(payload, NO_NUMBERS, SPEC.sms).bytes.raw).toBe(60);
+  });
+
   it("lists unsupported characters of the text and of the variable values", () => {
     const values = new Map([["customer_name", "똠"]]);
-    const c = checkSms({ body: "😀 #{customer_name}", customerCenter: false, optOut: false }, SPEC.sms, values);
+    const c = checkSms({ body: "😀 #{customer_name}", customerCenter: false, optOut: false }, NUMBERS, SPEC.sms, values);
     expect(c.unsupported).toEqual(["😀", "똠"]);
   });
 
   it("uses the larger of raw and expected bytes for the kind", () => {
-    const c = checkSms({ body: "a".repeat(80) + "#{customer_name}", customerCenter: false, optOut: false }, SPEC.sms, VALUES);
+    const body = "a".repeat(80) + "#{customer_name}";
+    const c = checkSms({ body, customerCenter: false, optOut: false }, NUMBERS, SPEC.sms, VALUES);
     expect(c.bytes.raw).toBe(96);
     expect(c.bytes.expected).toBe(86);
     expect(c.kind).toBe("LMS");

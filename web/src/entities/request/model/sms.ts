@@ -1,9 +1,39 @@
 import type { SmsPayload } from "./types";
 
-/** Customer-center line appended to an SMS when `customerCenter` is on (contract §3.4). */
-export const SMS_CUSTOMER_CENTER_LINE = "\n고객센터 1588-0000";
-/** Opt-out line appended to an SMS when `optOut` is on (contract §3.4). */
-export const SMS_OPT_OUT_LINE = "\n무료 수신거부 080-000-0000";
+/**
+ * Numbers of the SMS notice lines: the settings of the request's customer (the `Customer` resource
+ * has these keys, so a customer can be passed as is). `null` or blank = not set.
+ */
+export interface SmsNoticeNumbers {
+  customerCenterNumber: string | null;
+  optOutNumber: string | null;
+}
+
+/** Which notice numbers are not set. */
+export interface SmsMissingNumbers {
+  customerCenter: boolean;
+  optOut: boolean;
+}
+
+type SmsNoticeFields = Pick<SmsPayload, "body" | "customerCenter" | "optOut">;
+
+/** Shown in the preview in place of a number that is not set (never counted). */
+export const SMS_NUMBER_UNSET = "(번호 미설정)";
+
+function numberOf(value: string | null | undefined): string | null {
+  const trimmed = value?.trim() ?? "";
+  return trimmed ? trimmed : null;
+}
+
+function noticeNumbers(numbers: SmsNoticeNumbers | null | undefined): [string | null, string | null] {
+  return [numberOf(numbers?.customerCenterNumber), numberOf(numbers?.optOutNumber)];
+}
+
+/** Notice numbers the customer has not set (unknown customer = none set). */
+export function smsMissingNumbers(numbers: SmsNoticeNumbers | null | undefined): SmsMissingNumbers {
+  const [center, optOut] = noticeNumbers(numbers);
+  return { customerCenter: center === null, optOut: optOut === null };
+}
 
 /**
  * Characters added to KS X 1001 in 1998/2002 (€ ® ㉾ at 0xA2E6–0xA2E8). Browsers decode them, some
@@ -69,16 +99,30 @@ export function unsupportedChars(text: string): string[] {
   return [...out];
 }
 
-/** Text actually sent: body plus the enabled notice lines. */
-export function smsFullText(payload: Pick<SmsPayload, "body" | "customerCenter" | "optOut">): string {
+/**
+ * Text actually sent (and counted): body plus each enabled notice line whose number the customer has
+ * set — `\n고객센터 {번호}`, `\n무료 수신거부 {번호}`. A line without a number is left out.
+ */
+export function smsFullText(payload: SmsNoticeFields, numbers: SmsNoticeNumbers | null | undefined): string {
+  const [center, optOut] = noticeNumbers(numbers);
   return (
     (payload.body ?? "") +
-    (payload.customerCenter ? SMS_CUSTOMER_CENTER_LINE : "") +
-    (payload.optOut ? SMS_OPT_OUT_LINE : "")
+    (payload.customerCenter && center ? `\n고객센터 ${center}` : "") +
+    (payload.optOut && optOut ? `\n무료 수신거부 ${optOut}` : "")
   );
 }
 
-/** Bytes of the SMS including notices (`smsBytes` of the contract). */
-export function smsBytes(payload: Pick<SmsPayload, "body" | "customerCenter" | "optOut">): number {
-  return textBytes(smsFullText(payload));
+/** Preview text: like `smsFullText`, but an enabled line without a number reads `고객센터 (번호 미설정)`. */
+export function smsPreviewText(payload: SmsNoticeFields, numbers: SmsNoticeNumbers | null | undefined): string {
+  const [center, optOut] = noticeNumbers(numbers);
+  return (
+    (payload.body ?? "") +
+    (payload.customerCenter ? `\n고객센터 ${center ?? SMS_NUMBER_UNSET}` : "") +
+    (payload.optOut ? `\n무료 수신거부 ${optOut ?? SMS_NUMBER_UNSET}` : "")
+  );
+}
+
+/** Bytes of the SMS including the notice lines that are sent (`smsBytes` of the contract). */
+export function smsBytes(payload: SmsNoticeFields, numbers: SmsNoticeNumbers | null | undefined): number {
+  return textBytes(smsFullText(payload, numbers));
 }

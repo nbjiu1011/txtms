@@ -10,6 +10,12 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["txtms.tagoplus.co.kr"],
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // The `/api` rewrite buffers request bodies up to this size and cuts the rest (default 10MB), which broke every
+    // upload over 10MB with a 500. Same as the API's multipart request limit and the reverse proxy's LimitRequestBody,
+    // so oversize files still reach the API and get its own message.
+    proxyClientMaxBodySize: "30mb",
+  },
   turbopack: {
     rules: {
       // Tailwind runs on the global stylesheet only. A `*.css` glob with `as: "*.css"` would turn

@@ -19,6 +19,7 @@ import {
 } from "@/entities/request";
 import { watchTabClose } from "@/widgets/app-shell";
 import { RevisionSession } from "./revision-session";
+import { ATTACHMENT_MAX_FILE_BYTES, ATTACHMENT_TOO_LARGE } from "./upload-queue";
 
 export const UNSAVED_BEFORE_ASK = "저장하지 않은 수정본이 있습니다. 먼저 저장하거나 취소하세요";
 export const UNSAVED_BEFORE_ANSWER = "수정 중인 콘텐츠를 먼저 저장하세요";
@@ -176,6 +177,10 @@ export function useRevisionEditing(
     fileVersionBusy,
     uploadFileVersion: (server, file, picked) => {
       if (fileVersionBusy !== null) return;
+      if (picked.size > ATTACHMENT_MAX_FILE_BYTES) {
+        toast(ATTACHMENT_TOO_LARGE);
+        return;
+      }
       setFileVersionBusy(file.id);
       void (async () => {
         try {

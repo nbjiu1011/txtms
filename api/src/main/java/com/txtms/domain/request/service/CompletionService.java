@@ -17,11 +17,13 @@ import com.txtms.domain.request.entity.CompletionBundle;
 import com.txtms.domain.request.entity.CompletionBundleItem;
 import com.txtms.domain.request.entity.Content;
 import com.txtms.domain.request.entity.Request;
+import com.txtms.domain.request.entity.RequestRevision;
 import com.txtms.domain.request.policy.RequestAction;
 import com.txtms.domain.request.policy.RequestPolicy;
 import com.txtms.domain.request.repository.CompletionBundleItemRepository;
 import com.txtms.domain.request.repository.CompletionBundleRepository;
 import com.txtms.domain.request.repository.ContentFileRepository;
+import com.txtms.domain.request.repository.RequestRevisionRepository;
 import com.txtms.domain.request.service.RequestWriteSupport.Ctx;
 import com.txtms.domain.request.validation.SubmitValidator;
 import com.txtms.domain.user.service.UserService;
@@ -59,6 +61,7 @@ public class CompletionService {
     private final ContentFileRepository files;
     private final CompletionBundleRepository bundles;
     private final CompletionBundleItemRepository bundleItems;
+    private final RequestRevisionRepository revisions;
     private final VariableService variables;
     private final UserService userService;
     private final NotificationService notifications;
@@ -68,7 +71,8 @@ public class CompletionService {
 
     public CompletionService(RequestWriteSupport support, RequestPolicy policy, ContentLockService locks,
             RequestCommandService commands, RequestAssembler assembler, ContentFileRepository files,
-            CompletionBundleRepository bundles, CompletionBundleItemRepository bundleItems, VariableService variables,
+            CompletionBundleRepository bundles, CompletionBundleItemRepository bundleItems,
+            RequestRevisionRepository revisions, VariableService variables,
             UserService userService, NotificationService notifications, JsonMapper json,
             PlatformTransactionManager transactionManager, AppProperties properties) {
         this.support = support;
@@ -79,6 +83,7 @@ public class CompletionService {
         this.files = files;
         this.bundles = bundles;
         this.bundleItems = bundleItems;
+        this.revisions = revisions;
         this.variables = variables;
         this.userService = userService;
         this.notifications = notifications;
@@ -185,7 +190,8 @@ public class CompletionService {
     /**
      * An eligible approver sends the request back (REVISE) with a reason, the content, an optional location and the
      * expectation: IN_REVIEW, round + 1, same reviewers. {@code 수정 요청} is logged in the old round,
-     * {@code 재검수 시작} in the new one.
+     * {@code 재검수 시작} in the new one. The request itself is kept as fields (shown on the request during the next
+     * round) and sent whole to the requester and the reviewers.
      */
     public RequestDetail revise(AuthUser auth, String id, ReviseBody body) {
         return tx.execute(status -> {
@@ -203,12 +209,15 @@ public class CompletionService {
             Request r = ctx.request();
             support.log(r, ctx.userId(), "수정 요청", ReviewTexts.revisionRequest(reason, target.getKey(), location,
                     expectation), null, null);
+            revisions.save(new RequestRevision(r.getId(), r.getRound(), ctx.userId(), support.now(), reason,
+                    target.getKey(), location, expectation));
             r.reviseByApprover(support.now());
             support.log(r, ctx.userId(), "재검수 시작", "승인자 수정 요청으로 " + r.getRound() + "차 검수 시작", null, null);
             List<Long> recipients = new ArrayList<>();
             recipients.add(r.getRequesterId());
             recipients.addAll(r.getReviewerIds());
-            notifications.notify(recipients, NotificationKind.INFO, r.getId(), r.getTitle() + " 수정 요청: " + reason,
+            notifications.notify(recipients, NotificationKind.INFO, r.getId(),
+                    ReviewTexts.revisionNotice(r.getTitle(), reason, target.getKey(), location, expectation),
                     ctx.userId());
             return support.detail(ctx);
         });

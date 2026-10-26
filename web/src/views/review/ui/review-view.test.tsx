@@ -36,6 +36,7 @@ function fakeServer() {
       ...requestListU1.content[0],
       id: `REQ-${view}-${i + 1}`,
       title: `${view} ${i + 1}`,
+      ...(i === 0 ? { urgency: "URGENT" as const, overdue: true } : { urgency: "NORMAL" as const, overdue: false }),
     }));
     const body: Page<RequestSummary> = {
       content: all.slice(page * size, page * size + size),
@@ -118,5 +119,19 @@ describe("ReviewView paging", () => {
     expect(await screen.findByText("MY_ASSIGNED_DONE 1")).toBeTruthy();
     expect(screen.getByText("1 / 3")).toBeTruthy();
     await waitFor(() => expect(queries(get, "MY_ASSIGNED_DONE").every((q) => q.page === 0)).toBe(true));
+  });
+
+  it("내 검수 shows type, requester, reviewers and the 긴급·지연 tags like the request list (QA_012)", async () => {
+    fakeServer();
+    setup();
+    fireEvent.click(screen.getByRole("tab", { name: "내 검수" }));
+    const table = await screen.findByRole("table", { name: "내 검수" });
+    const headers = within(table).getAllByRole("columnheader").map((h) => h.textContent);
+    expect(headers).toEqual(expect.arrayContaining(["유형", "요청자", "주담당 / 배정 검수자", "확정 납기"]));
+    const first = (await within(table).findByText("MY_ASSIGNED_ACTIVE 1")).closest("tr") as HTMLElement;
+    expect(within(first).getByText("긴급")).toBeTruthy();
+    expect(within(first).getByText("지연")).toBeTruthy();
+    const second = within(table).getByText("MY_ASSIGNED_ACTIVE 2").closest("tr") as HTMLElement;
+    expect(within(second).queryByText("긴급")).toBeNull();
   });
 });

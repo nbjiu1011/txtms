@@ -16,7 +16,9 @@ import {
   removeMemberRow,
   type MemberRow,
 } from "../model/project-members";
+import { removedRoles, roleRemovalProblem } from "../model/role-removal";
 import { roleCells, toggleRole } from "../model/role-matrix";
+import { useImpactLoader } from "../model/use-impact-loader";
 import styles from "./admin.module.css";
 
 export interface ProjectMembersDialogProps {
@@ -45,9 +47,39 @@ function ProjectMembersBody({ onClose, customer, project, users }: ProjectMember
   const server = useServerError("구성원을 저장하지 못했습니다");
   const userOf = (userId: number) => users.find((u) => u.id === userId);
   const candidates = users.filter((u) => u.active && !rows.some((r) => r.userId === u.id));
+  const loadImpact = useImpactLoader(customer.id);
+  const saved = new Map(project.members.map((m) => [m.userId, m.roles]));
+
+  /**
+   * Applies a row change unless it takes away a saved role the user cannot lose now (work in progress, last approver):
+   * then the box stays as it was and the reason is shown at once (QA_013).
+   */
+  const change = async (userId: number, next: MemberRow["roles"] | null) => {
+    const current = rows.find((r) => r.userId === userId)?.roles ?? [];
+    const removed = removedRoles(saved.get(userId) ?? [], current, next ?? []);
+    if (removed.length) {
+      const impact = await loadImpact(userId);
+      const problem = impact
+        ? roleRemovalProblem(impact, {
+            name: userOf(userId)?.name ?? "이 사용자",
+            projectId: project.id,
+            removed,
+            approvalEnabled: customer.approvalEnabled,
+            otherApprover: rows.some((r) => r.userId !== userId && r.roles.includes("APPROVER")),
+          })
+        : null;
+      if (problem) {
+        toast(problem);
+        return;
+      }
+    }
+    setRows((rs) =>
+      next === null ? removeMemberRow(rs, userId) : rs.map((r) => (r.userId === userId ? { ...r, roles: next } : r)),
+    );
+  };
 
   const submit = async () => {
-    const problem = memberRowsProblem(rows, customer.approvalEnabled);
+    const problem = memberRowsProblem(rows, customer.approvalEnabled, new Set(saved.keys()));
     if (problem) {
       toast(problem);
       return false;
@@ -131,13 +163,7 @@ function ProjectMembersBody({ onClose, customer, project, users }: ProjectMember
                       checked={cells[role].checked}
                       disabled={cells[role].disabled}
                       title={cells[role].title}
-                      onChange={(e) =>
-                        setRows((rs) =>
-                          rs.map((r) =>
-                            r.userId === row.userId ? { ...r, roles: toggleRole(r.roles, role, e.target.checked) } : r,
-                          ),
-                        )
-                      }
+                      onChange={(e) => void change(row.userId, toggleRole(row.roles, role, e.target.checked))}
                     />
                   </td>
                 ))}
@@ -149,7 +175,7 @@ function ProjectMembersBody({ onClose, customer, project, users }: ProjectMember
                     className="aria-disabled:cursor-not-allowed aria-disabled:opacity-45"
                     title={lead ? "대표 검수자는 프로젝트 수정에서 먼저 바꾸세요" : undefined}
                     onClick={() => {
-                      if (!lead) setRows((rs) => removeMemberRow(rs, row.userId));
+                      if (!lead) void change(row.userId, null);
                     }}
                   >
                     <Icon name="x" />

@@ -204,6 +204,7 @@ export function WorkGrid(props: WorkGridProps) {
           images={images}
           channelSpec={page.channelSpec}
           values={page.variableValues}
+          smsNumbers={page.customer}
         />
       </section>
       <SidePanel

@@ -1,11 +1,12 @@
 "use client";
 
-import { LIST_PAGE_SIZE, formatDate, useClampPage, useListPage } from "@/shared/lib";
+import { LIST_PAGE_SIZE, useClampPage, useListPage } from "@/shared/lib";
 import { Banner, Empty, Page, PageHeader, Panel, PanelHeader } from "@/shared/ui";
 import { Button, DataTable, RowLink, type DataTableColumn } from "@/shared/common";
 import { RequestStatusChip, useRequests, type RequestSummary } from "@/entities/request";
 import { useUserDirectory } from "@/entities/user";
 import type { WorkViewProps } from "@/widgets/app-shell";
+import { dueColumn, requesterColumn, reviewersColumn, typeColumn } from "@/widgets/request-columns";
 import { hasActiveApprover, toApprovalQueueRow, type ApprovalQueueRow } from "../model/approval-rows";
 import styles from "./approval.module.css";
 
@@ -48,10 +49,12 @@ export function ApprovalView({ context, openTab }: WorkViewProps) {
         </RowLink>
       ),
     },
+    typeColumn(),
     { id: "round", name: "차수", width: "64px", cell: (r) => r.round },
-    { id: "primary", name: "주담당", width: "112px", cell: (r) => users.name(r.primaryReviewerId) },
+    requesterColumn(users),
+    reviewersColumn(users),
     { id: "contents", name: "콘텐츠", width: "140px", cell: (r) => r.contents },
-    { id: "due", name: "확정 납기", width: "104px", cell: (r) => r.due },
+    dueColumn(),
     {
       id: "can",
       name: "처리 가능",
@@ -73,9 +76,12 @@ export function ApprovalView({ context, openTab }: WorkViewProps) {
         </RowLink>
       ),
     },
+    typeColumn(),
     { id: "status", name: "상태", width: "104px", cell: (r) => <RequestStatusChip status={r.status} /> },
     { id: "round", name: "차수", width: "64px", cell: (r) => `${r.round}차` },
-    { id: "due", name: "확정 납기", width: "104px", cell: (r) => formatDate(r.dueDate) },
+    requesterColumn(users),
+    reviewersColumn(users),
+    dueColumn(),
   ];
 
   return (

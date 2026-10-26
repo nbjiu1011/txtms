@@ -76,6 +76,9 @@ class RequestReadIntegrationTest extends IntegrationTestBase {
         assertThat(customers).hasSize(1);
         assertThat(customers.get(0).path("name").asString()).isEqualTo("도담생명");
         assertThat(customers.get(0).path("approvalEnabled").asBoolean()).isFalse();
+        // demo customers have their SMS notice numbers set (§28)
+        assertThat(customers.get(0).path("customerCenterNumber").asString()).isEqualTo("1588-0000");
+        assertThat(customers.get(0).path("optOutNumber").asString()).isEqualTo("080-000-0000");
     }
 
     @Test

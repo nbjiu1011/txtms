@@ -750,6 +750,7 @@ export const REVIEW_SNAPSHOT: Record<number, Record<string, unknown>> = {
       "target": "전체 회원",
       "background": "연휴 상담 수요 분산",
       "recall": null,
+      "revision": null,
       "parent": null,
       "contents": [
         {
@@ -859,6 +860,7 @@ export const REVIEW_SNAPSHOT: Record<number, Record<string, unknown>> = {
       "target": "최근 3개월 결제 고객",
       "background": "분기 말 이용 실적 방어",
       "recall": null,
+      "revision": null,
       "parent": null,
       "contents": [
         {

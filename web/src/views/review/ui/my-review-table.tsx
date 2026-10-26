@@ -4,6 +4,8 @@ import { LIST_PAGE_SIZE, useClampPage, useListPage } from "@/shared/lib";
 import { Empty, Panel, Tag } from "@/shared/ui";
 import { Button, DataTable, RowLink, type DataTableColumn } from "@/shared/common";
 import { RequestStatusChip, useRequests } from "@/entities/request";
+import type { UserDirectory } from "@/entities/user";
+import { dueColumn, requesterColumn, reviewersColumn, typeColumn } from "@/widgets/request-columns";
 import { toMyReviewRow, type MineFilter, type MyReviewRow } from "../model/review-rows";
 import styles from "./review.module.css";
 
@@ -11,11 +13,12 @@ export interface MyReviewTableProps {
   projectId: number;
   meId: number;
   filter: MineFilter;
+  users: UserDirectory;
   onOpen: (id: string) => void;
 }
 
 /** 내 검수 — requests I am assigned to (진행 중 = not final, 완료 = final), 20 per page; a row opens the request. */
-export function MyReviewTable({ projectId, meId, filter, onOpen }: MyReviewTableProps) {
+export function MyReviewTable({ projectId, meId, filter, users, onOpen }: MyReviewTableProps) {
   const [page, setPage] = useListPage(`${projectId}:${filter}`);
   const list = useRequests({
     projectId,
@@ -48,6 +51,7 @@ export function MyReviewTable({ projectId, meId, filter, onOpen }: MyReviewTable
         </span>
       ),
     },
+    typeColumn(),
     { id: "status", name: "상태", width: "104px", cell: (r) => <RequestStatusChip status={r.status} /> },
     {
       id: "role",
@@ -56,17 +60,10 @@ export function MyReviewTable({ projectId, meId, filter, onOpen }: MyReviewTable
       cell: (r) => (r.role === "주담당" ? <b className={styles.primary}>주담당</b> : "공동 검수"),
     },
     { id: "round", name: "차수", width: "64px", cell: (r) => r.round },
+    requesterColumn(users),
+    reviewersColumn(users),
     { id: "volume", name: "검수량", width: "140px", cell: (r) => r.volume },
-    {
-      id: "due",
-      name: "확정 납기",
-      width: "128px",
-      cell: (r) => (
-        <span>
-          {r.due} {r.dueTag ? <Tag variant="hot">{r.dueTag}</Tag> : null}
-        </span>
-      ),
-    },
+    dueColumn({ soon: true }),
   ];
 
   return (

@@ -27,16 +27,16 @@ public class DatasetRule {
     @Column(name = "rule_id", nullable = false, updatable = false, length = 50)
     private String ruleId;
 
-    @Column(name = "original_expr", updatable = false, length = 500)
+    @Column(name = "original_expr", updatable = false, length = 2000)
     private String originalExpr;
 
-    @Column(name = "recommended_expr", updatable = false, length = 500)
+    @Column(name = "recommended_expr", updatable = false, length = 2000)
     private String recommendedExpr;
 
-    @Column(name = "original_pattern", updatable = false, length = 500)
+    @Column(name = "original_pattern", updatable = false, length = 2000)
     private String originalPattern;
 
-    @Column(name = "recommended_pattern", updatable = false, length = 500)
+    @Column(name = "recommended_pattern", updatable = false, length = 2000)
     private String recommendedPattern;
 
     @Column(name = "description_label", updatable = false, length = 100)

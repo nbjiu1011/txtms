@@ -63,7 +63,7 @@ export function ReviewView({ me, context, openTab }: WorkViewProps) {
             value={filter}
             onChange={setFilter}
           />
-          <MyReviewTable projectId={projectId} meId={me.id} filter={filter} onOpen={openRequest} />
+          <MyReviewTable projectId={projectId} meId={me.id} filter={filter} users={users} onOpen={openRequest} />
         </>
       ) : (
         <AssignManagement

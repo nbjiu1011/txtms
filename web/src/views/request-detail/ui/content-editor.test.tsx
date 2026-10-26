@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { ChannelSpec, Content, ContentPayload, ContentType, RcsPayload } from "@/entities/request";
+import type { ChannelSpec, Content, ContentPayload, ContentType, RcsPayload, SmsNoticeNumbers } from "@/entities/request";
 import { ContentEditor } from "./content-editor";
 import { chooseValue } from "@/shared/common/testing";
 
@@ -14,12 +14,17 @@ const SPEC: ChannelSpec = {
 };
 const VALUES = new Map([["customer_name", "홍길동"]]);
 const NOTICE = "채널 규격 안내는 작성·검수 지원용이며 발송 가능 여부나 외부 심사 통과를 보증하지 않습니다";
+/** Notice numbers of the request's customer (고객사 설정). */
+const NUMBERS: SmsNoticeNumbers = { customerCenterNumber: "1588-0000", optOutNumber: "080-000-0000" };
+const CENTER_HINT = "고객사 설정에서 고객센터 번호를 등록하세요";
+const OPT_OUT_HINT = "고객사 설정에서 수신거부 번호를 등록하세요";
 
 function renderEditor(
   type: ContentType,
   payload: ContentPayload,
   onPayload = vi.fn(),
   spec: ChannelSpec | null = SPEC,
+  numbers: SmsNoticeNumbers | null = NUMBERS,
 ) {
   render(
     <ContentEditor
@@ -31,6 +36,7 @@ function renderEditor(
       onPayload={onPayload}
       channelSpec={spec}
       values={VALUES}
+      smsNumbers={numbers}
     />,
   );
   return onPayload;
@@ -115,6 +121,53 @@ describe("ContentEditor (draft editing)", () => {
     renderEditor("SMS", { sender: "", body: "a".repeat(100), customerCenter: false, optOut: false }, vi.fn(), null);
     expect(counterText(/^100바이트/)).toBe("100바이트 (안내 문구 포함)");
     expect(notes()).toEqual([]);
+  });
+
+  it("counts the notice lines with the customer's own numbers", () => {
+    const numbers = { customerCenterNumber: "02-123-4567", optOutNumber: "0801234567" };
+    renderEditor("SMS", { sender: "", body: "가", customerCenter: true, optOut: true }, vi.fn(), SPEC, numbers);
+    // 2 + (1 + 9 + 11) + (1 + 14 + 10)
+    expect(counterText(/^48바이트/)).toBe("48바이트 · SMS (안내 문구 포함)");
+    expect(screen.queryByText(CENTER_HINT)).toBeNull();
+  });
+
+  it("cannot turn on a notice whose number the customer has not set", () => {
+    const onPayload = renderEditor(
+      "SMS",
+      { sender: "", body: "가", customerCenter: false, optOut: false },
+      vi.fn(),
+      SPEC,
+      { customerCenterNumber: null, optOutNumber: "080-000-0000" },
+    );
+    const center = screen.getByRole("checkbox", { name: "고객센터 안내 포함" }) as HTMLButtonElement;
+    const optOut = screen.getByRole("checkbox", { name: "수신거부 안내 포함" }) as HTMLButtonElement;
+    expect(center.disabled).toBe(true);
+    expect(screen.getByText(CENTER_HINT).id).toBe(center.getAttribute("aria-describedby"));
+    expect(optOut.disabled).toBe(false);
+    expect(screen.queryByText(OPT_OUT_HINT)).toBeNull();
+    fireEvent.click(center);
+    expect(onPayload).not.toHaveBeenCalled();
+    fireEvent.click(optOut);
+    expect(onPayload.mock.calls[0][0]).toMatchObject({ customerCenter: false, optOut: true });
+  });
+
+  it("lets an already checked notice without a number be unchecked only, and does not count it", () => {
+    // 1974 bytes + opt-out line (27) would be over the LMS limit; without the number it is not counted
+    const onPayload = renderEditor(
+      "SMS",
+      { sender: "", body: "a".repeat(1974), customerCenter: false, optOut: true },
+      vi.fn(),
+      SPEC,
+      { customerCenterNumber: "1588-0000", optOutNumber: null },
+    );
+    const optOut = screen.getByRole("checkbox", { name: "수신거부 안내 포함" }) as HTMLButtonElement;
+    expect(optOut.disabled).toBe(false);
+    expect(optOut.getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByText(OPT_OUT_HINT)).toBeTruthy();
+    expect(counterText(/^1,974바이트/)).toBe("1,974바이트 · LMS 예상 (안내 문구 포함)");
+    expect(notes()).toEqual(["안내SMS 90바이트 초과 — LMS 예상 전환 (실제 유형은 바뀌지 않습니다)"]);
+    fireEvent.click(optOut);
+    expect(onPayload.mock.calls[0][0]).toMatchObject({ optOut: false });
   });
 
   it("changes the RCS card count", () => {

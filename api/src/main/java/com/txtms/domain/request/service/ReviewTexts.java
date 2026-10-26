@@ -15,6 +15,10 @@ public final class ReviewTexts {
     static final int QUESTION_EXCERPT = 30;
     /** Answer excerpt length in the "확인 응답" notification. */
     static final int ANSWER_EXCERPT = 100;
+    /** Reason and expectation excerpt length in the "수정 요청" notification. */
+    static final int REVISION_EXCERPT = 100;
+    /** Location detail excerpt length in the "수정 요청" notification. */
+    static final int LOCATION_EXCERPT = 50;
 
     private ReviewTexts() {
     }
@@ -127,6 +131,18 @@ public final class ReviewTexts {
     public static String revisionRequest(String reason, String contentKey, String location, String expectation) {
         String where = location == null || location.isBlank() ? contentKey : contentKey + " " + location;
         return "사유: " + reason + "\n위치: " + where + "\n기대 내용: " + expectation;
+    }
+
+    /**
+     * {@code 수정 요청} notification: {@code 제목 수정 요청: 사유 · 위치: C1 세부 위치 · 기대 내용: …} (reason and expectation
+     * excerpted), so the requester and the reviewers read the whole request from the notification list.
+     */
+    public static String revisionNotice(String title, String reason, String contentKey, String location,
+            String expectation) {
+        String where = location == null || location.isBlank() ? contentKey
+                : contentKey + " " + excerpt(location, LOCATION_EXCERPT);
+        return title + " 수정 요청: " + excerpt(reason, REVISION_EXCERPT) + " · 위치: " + where + " · 기대 내용: "
+                + excerpt(expectation, REVISION_EXCERPT);
     }
 
     public static String autoReleaseDetail(String ownerName) {

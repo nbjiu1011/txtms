@@ -1,7 +1,7 @@
 import { ReadOnlyBox } from "@/shared/ui";
 import { normalizePayload } from "../model/payload";
 import { checkSms } from "../model/channel-spec";
-import { smsFullText } from "../model/sms";
+import { smsPreviewText, type SmsNoticeNumbers } from "../model/sms";
 import type { AlimtalkPayload, ChannelSpec, ContentPayload, ContentType, RcsPayload, SmsPayload } from "../model/types";
 import { RequestImage } from "./request-image";
 import { VariableText } from "./variable-text";
@@ -21,6 +21,8 @@ export interface ContentMockupProps {
   requestId?: string;
   /** SMS channel spec: labels the SMS bubble SMS/LMS by its bytes (no label while unknown). */
   smsSpec?: ChannelSpec["sms"] | null;
+  /** The request customer's SMS notice numbers (a missing one previews as `(번호 미설정)`). */
+  smsNumbers?: SmsNoticeNumbers | null;
 }
 
 const NOTE = "표시 형태 확인용 화면입니다. 채널 등록, 심사 통과, 발송 성공을 확인하지 않습니다.";
@@ -67,9 +69,9 @@ function Alimtalk({ payload, customerName, templateName, values }: ContentMockup
   );
 }
 
-function Sms({ payload, values, smsSpec }: ContentMockupProps & { payload: SmsPayload }) {
+function Sms({ payload, values, smsSpec, smsNumbers }: ContentMockupProps & { payload: SmsPayload }) {
   // the bubble shows the variable-applied text; LMS here is an expected conversion, not a type change
-  const kind = checkSms(payload, smsSpec ?? null, values).kind;
+  const kind = checkSms(payload, smsNumbers, smsSpec ?? null, values).kind;
   return (
     <div className={`${styles.phoneIn} ${styles.sms}`}>
       <div className={styles.topT}>
@@ -77,7 +79,7 @@ function Sms({ payload, values, smsSpec }: ContentMockupProps & { payload: SmsPa
         {kind ? ` ${kind === "SMS" ? "SMS" : "LMS"}` : ""}
       </div>
       <div className={styles.bubble}>
-        <VariableText text={smsFullText(payload)} values={values} />
+        <VariableText text={smsPreviewText(payload, smsNumbers)} values={values} />
       </div>
     </div>
   );

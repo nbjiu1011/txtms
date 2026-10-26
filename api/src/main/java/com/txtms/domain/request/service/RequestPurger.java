@@ -72,7 +72,7 @@ public class RequestPurger {
         named.update("UPDATE contents SET parent_request_id = NULL, parent_content_key = NULL "
                 + "WHERE parent_request_id IN (:ids)", ids);
         for (String table : List.of("notifications", "request_reminders", "request_assignment_changes",
-                "request_opinions", "request_asks", "request_history", "correction_suggestions",
+                "request_opinions", "request_asks", "request_revisions", "request_history", "correction_suggestions",
                 "completion_bundle_items", "completion_bundles", "content_images")) {
             named.update("DELETE FROM " + table + " WHERE request_id IN (:ids)", ids);
         }

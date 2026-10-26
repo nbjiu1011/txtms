@@ -34,6 +34,7 @@ import com.txtms.domain.request.policy.RequestAction;
 import com.txtms.domain.request.service.RequestWriteSupport.Ctx;
 import com.txtms.domain.request.validation.BulkRowValidator;
 import com.txtms.domain.request.validation.PayloadNormalizer;
+import com.txtms.domain.request.validation.SmsNotices;
 import com.txtms.domain.variable.service.VariableService;
 import com.txtms.global.config.AppProperties;
 import com.txtms.global.exception.BusinessException;
@@ -105,6 +106,7 @@ public class BulkImportService {
         }
         List<RawRow> raw = read(file, type);
         Rules rules = rules(ctx);
+        SmsNotices notices = commands.smsNotices(ctx);
         List<BulkPreviewResponse.Row> rows = new ArrayList<>();
         for (RawRow r : raw) {
             List<String> v = r.values();
@@ -130,7 +132,7 @@ public class BulkImportService {
             errors.addAll(0, rowValidator.validate(type, payload, rules.templates(), rules.variables()));
             rows.add(new BulkPreviewResponse.Row(r.rowNumber(), "대량 등록 " + r.rowNumber() + "행",
                     json.writeValueAsString(payload), List.copyOf(errors),
-                    List.copyOf(rowValidator.warnings(type, payload))));
+                    List.copyOf(rowValidator.warnings(type, payload, notices))));
         }
         return new BulkPreviewResponse(rows, limits.maxRows());
     }

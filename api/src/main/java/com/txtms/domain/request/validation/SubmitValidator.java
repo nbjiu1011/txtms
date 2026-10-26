@@ -41,7 +41,9 @@ public final class SubmitValidator {
             Map<String, String> variables,
             List<ContentInput> contents,
             /** KST today for the hope due date check; null skips it (final check on completion). */
-            LocalDate today) {
+            LocalDate today,
+            /** SMS notice numbers of the request's customer (channel specification warnings). */
+            SmsNotices smsNotices) {
     }
 
     public record ContentInput(String key, String title, JsonNode payload, List<FileInput> files) {
@@ -187,7 +189,7 @@ public final class SubmitValidator {
                     // text is free; files are checked below for every type
                 }
             }
-            for (String warning : channelSpec.warnings(in.type(), f)) {
+            for (String warning : channelSpec.warnings(in.type(), f, in.smsNotices())) {
                 warnings.add(c.key() + " " + c.title() + ": " + warning);
             }
             for (String key : variableKeys(f)) {

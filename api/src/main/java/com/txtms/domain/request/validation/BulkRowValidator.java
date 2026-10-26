@@ -70,9 +70,9 @@ public final class BulkRowValidator {
         return errors;
     }
 
-    /** Channel specification warnings of a row (never errors). */
-    public List<String> warnings(ContentType type, JsonNode payload) {
-        return channelSpec.warnings(type, payload);
+    /** Channel specification warnings of a row (never errors); {@code notices}: the request customer's numbers. */
+    public List<String> warnings(ContentType type, JsonNode payload, SmsNotices notices) {
+        return channelSpec.warnings(type, payload, notices);
     }
 
     private static String str(JsonNode node, String key) {

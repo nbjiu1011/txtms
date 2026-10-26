@@ -79,6 +79,7 @@ function MockPanel({ page, content }: { page: RequestPage; content: Content }) {
       values={page.variableValues}
       requestId={r.id}
       smsSpec={page.channelSpec?.sms ?? null}
+      smsNumbers={page.customer}
     />
   );
 }

@@ -26,6 +26,7 @@ type BannerRequest = Pick<
   | "requesterId"
   | "recallRequested"
   | "recall"
+  | "revision"
   | "reviewerIds"
   | "primaryReviewerId"
   | "eligibleApproverIds"
@@ -69,6 +70,22 @@ export function selectBanners(r: BannerRequest, ctx: BannerContext): BannerModel
         "확인 요청 중에는 요청 전체의 검수가 멈추고, 회수 요청과 검수자 변경을 할 수 없습니다.",
       ]);
     }
+  }
+  if (r.revision) {
+    // the approver's revision request this round works on, for everyone who opens the request (contract §29)
+    const v = r.revision;
+    const where = [v.contentKey, v.contentTitle, v.location].filter(Boolean).join(" · ");
+    add(
+      "revision",
+      "appr",
+      v.requestedBy === null ? "승인자가 수정을 요청했습니다" : `승인자 ${ctx.name(v.requestedBy)}님이 수정을 요청했습니다`,
+      [
+        `사유: ${v.reason}`,
+        `위치: ${where}`,
+        `기대 내용: ${v.expectation}`,
+        `${formatDateTime(v.requestedAt)} 요청 · 반영한 뒤 검수를 다시 완료하면 승인 대기로 넘어갑니다.`,
+      ],
+    );
   }
   if (r.recallRequested && r.status === "IN_REVIEW") {
     if (r.allowedActions.includes("DECIDE_RECALL")) {

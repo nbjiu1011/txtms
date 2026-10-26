@@ -865,6 +865,7 @@ export const request102U1: RequestDetail = {
   "target": "해외 결제 이력 고객",
   "background": "연말 해외 여행 수요",
   "recall": null,
+  "revision": null,
   "parent": null,
   "contents": [
     {
@@ -992,6 +993,7 @@ export const request088U1: RequestDetail = {
   "target": "전체 회원",
   "background": "정기 발송",
   "recall": null,
+  "revision": null,
   "parent": null,
   "contents": [
     {
@@ -1147,6 +1149,7 @@ export const request101U2: RequestDetail = {
   "target": "최근 3개월 결제 고객",
   "background": "분기 말 이용 실적 방어",
   "recall": null,
+  "revision": null,
   "parent": null,
   "contents": [
     {
@@ -1373,6 +1376,7 @@ export const request107U2: RequestDetail = {
     "requestedAt": "2026-10-08T00:00:00Z",
     "reason": "법무팀 최종본이 변경되어 파일을 교체하려 합니다."
   },
+  "revision": null,
   "parent": null,
   "contents": [
     {
@@ -1897,6 +1901,7 @@ export const request103U4: RequestDetail = {
   "target": "프리미엄 카드 보유 고객",
   "background": "10월 리뉴얼 출시",
   "recall": null,
+  "revision": null,
   "parent": null,
   "contents": [
     {
@@ -2431,6 +2436,8 @@ export const API_SNAPSHOT: Record<number, Record<string, unknown>> = {
         "sample": true,
         "notifyChannel": "IN_APP",
         "dueSoonDays": 3,
+        "customerCenterNumber": "1588-0000",
+        "optOutNumber": "080-000-0000",
         "createdAt": "2026-06-10T01:00:00Z"
       }
     ],
@@ -2900,6 +2907,8 @@ export const API_SNAPSHOT: Record<number, Record<string, unknown>> = {
         "sample": true,
         "notifyChannel": "IN_APP",
         "dueSoonDays": 3,
+        "customerCenterNumber": "1588-0000",
+        "optOutNumber": "080-000-0000",
         "createdAt": "2026-06-10T01:00:00Z"
       }
     ],
@@ -3692,6 +3701,8 @@ export const API_SNAPSHOT: Record<number, Record<string, unknown>> = {
         "sample": true,
         "notifyChannel": "IN_APP",
         "dueSoonDays": 3,
+        "customerCenterNumber": "1588-0000",
+        "optOutNumber": "080-000-0000",
         "createdAt": "2026-06-10T01:00:00Z"
       }
     ],
@@ -4090,6 +4101,8 @@ export const API_SNAPSHOT: Record<number, Record<string, unknown>> = {
         "sample": true,
         "notifyChannel": "IN_APP",
         "dueSoonDays": 3,
+        "customerCenterNumber": "1588-0000",
+        "optOutNumber": "080-000-0000",
         "createdAt": "2026-06-10T01:00:00Z"
       }
     ],
@@ -4852,6 +4865,8 @@ export const API_SNAPSHOT: Record<number, Record<string, unknown>> = {
         "sample": true,
         "notifyChannel": "IN_APP",
         "dueSoonDays": 3,
+        "customerCenterNumber": "1588-0000",
+        "optOutNumber": "080-000-0000",
         "createdAt": "2026-06-10T01:00:00Z"
       }
     ],

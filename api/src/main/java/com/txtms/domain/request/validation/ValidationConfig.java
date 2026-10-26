@@ -6,8 +6,8 @@ import org.springframework.context.annotation.Configuration;
 import com.txtms.global.config.AppProperties;
 
 /**
- * Validator beans configured from {@code app.content}, {@code app.channel-spec}, {@code app.attachment} and
- * {@code app.sms}.
+ * Validator beans configured from {@code app.content}, {@code app.channel-spec} and {@code app.attachment}. The SMS
+ * notice numbers come from each request's customer and are passed per check ({@link SmsNotices}).
  */
 @Configuration(proxyBeanMethods = false)
 public class ValidationConfig {
@@ -23,7 +23,7 @@ public class ValidationConfig {
         AppProperties.ChannelSpec spec = properties.channelSpec();
         return new ChannelSpecCheck(new ChannelSpecCheck.Spec(spec.alimtalk().bodyMaxChars(),
                 spec.alimtalk().buttonsMax(), spec.alimtalk().buttonNameMaxChars(), spec.sms().smsMaxBytes(),
-                spec.sms().lmsMaxBytes()), properties.sms().customerCenterLine(), properties.sms().optOutLine());
+                spec.sms().lmsMaxBytes()));
     }
 
     @Bean

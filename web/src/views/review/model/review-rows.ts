@@ -9,8 +9,19 @@ export function reviewSubTabs(roles: { reviewer: boolean; lead: boolean }): Revi
   return [...(roles.reviewer ? (["mine"] as const) : []), ...(roles.lead ? (["assign"] as const) : [])];
 }
 
+/** Summary fields of the shared request columns (type, requester, reviewers, due date with 긴급·지연, QA_012). */
+type SharedColumnFields =
+  | "type"
+  | "requesterId"
+  | "primaryReviewerId"
+  | "reviewerIds"
+  | "dueDate"
+  | "urgency"
+  | "overdue"
+  | "dueSoon";
+
 /** One row of the 내 검수 table (reference `vReview` mine table). */
-export interface MyReviewRow {
+export interface MyReviewRow extends Pick<RequestSummary, SharedColumnFields> {
   id: string;
   title: string;
   recall: boolean;
@@ -19,9 +30,6 @@ export interface MyReviewRow {
   role: "주담당" | "공동 검수";
   round: string;
   volume: string;
-  due: string;
-  /** 지연 wins over 임박. */
-  dueTag: "지연" | "임박" | null;
 }
 
 export function toMyReviewRow(r: RequestSummary, meId: number): MyReviewRow {
@@ -33,8 +41,14 @@ export function toMyReviewRow(r: RequestSummary, meId: number): MyReviewRow {
     role: r.primaryReviewerId === meId ? "주담당" : "공동 검수",
     round: `${r.round}차`,
     volume: formatVolume(r.volume),
-    due: formatDate(r.dueDate),
-    dueTag: r.overdue ? "지연" : r.dueSoon ? "임박" : null,
+    type: r.type,
+    requesterId: r.requesterId,
+    primaryReviewerId: r.primaryReviewerId,
+    reviewerIds: r.reviewerIds,
+    dueDate: r.dueDate,
+    urgency: r.urgency,
+    overdue: r.overdue,
+    dueSoon: r.dueSoon,
   };
 }
 

@@ -221,8 +221,19 @@ describe("RoleEditDialog", () => {
       new ApiError(400, { code: "VALIDATION_FAILED", message: "카드 혜택 알림: 마지막 승인자라 해제할 수 없습니다" }),
     );
     const m = member(4, [{ projectId: 1, roles: ["APPROVER"], lead: false }]);
+    // no work in progress known on screen: the uncheck goes through and the server refuses on save
+    vi.spyOn(memberApi, "deactivationImpact").mockResolvedValue({
+      reviewing: [],
+      requesting: [],
+      leadProjects: [],
+      lastApproverProjects: [],
+      lastAdmin: false,
+      substitutes: [],
+    });
     wrap(<RoleEditDialog open onClose={vi.fn()} customer={{ id: 1, approvalEnabled: true }} projects={projects} member={m} />);
-    fireEvent.click(screen.getByRole("checkbox", { name: "카드 혜택 알림 승인자" }));
+    const box = screen.getByRole("checkbox", { name: "카드 혜택 알림 승인자" }) as HTMLInputElement;
+    fireEvent.click(box);
+    await waitFor(() => expect(box.checked).toBe(false));
     fireEvent.click(screen.getByRole("button", { name: "저장" }));
     expect((await screen.findByRole("alert")).textContent).toContain("마지막 승인자라 해제할 수 없습니다");
     expect(screen.getByRole("dialog")).toBeTruthy();
@@ -420,5 +431,24 @@ describe("Notice edit, publish and delete", { timeout: 20_000 }, () => {
     await waitFor(() => expect(lastToast()).toBe("공지를 게시했습니다"));
     fireEvent.click(screen.getByRole("button", { name: "복원" }));
     await waitFor(() => expect(lastToast()).toBe("삭제된 공지가 아닙니다"));
+  });
+});
+
+describe("RoleEditDialog role removal (QA_013)", () => {
+  it("keeps a reviewer role checked while the user has a review in progress", async () => {
+    vi.spyOn(memberApi, "deactivationImpact").mockResolvedValue({
+      reviewing: [{ id: "REQ-2610-145", projectId: 1 }] as never,
+      requesting: [],
+      leadProjects: [],
+      lastApproverProjects: [],
+      lastAdmin: false,
+      substitutes: [],
+    });
+    const m = member(7, [{ projectId: 1, roles: ["REVIEWER"], lead: false }]);
+    wrap(<RoleEditDialog open onClose={vi.fn()} customer={{ id: 1, approvalEnabled: true }} projects={projects} member={m} />);
+    const box = screen.getByRole("checkbox", { name: "카드 혜택 알림 검수자" }) as HTMLInputElement;
+    fireEvent.click(box);
+    await waitFor(() => expect(lastToast()).toContain("진행 중인 검수 1건(REQ-2610-145)이 있어 검수자 역할을 해제할 수 없습니다"));
+    expect(box.checked).toBe(true);
   });
 });

@@ -37,6 +37,7 @@ export const request105U1: RequestDetail = {
   "target": null,
   "background": null,
   "recall": null,
+  "revision": null,
   "parent": null,
   "contents": [
     {

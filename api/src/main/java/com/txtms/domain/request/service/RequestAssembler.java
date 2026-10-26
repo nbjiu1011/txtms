@@ -27,6 +27,7 @@ import com.txtms.domain.request.entity.ContentFileVersion;
 import com.txtms.domain.request.entity.ContentVersion;
 import com.txtms.domain.request.entity.Request;
 import com.txtms.domain.request.entity.RequestHistory;
+import com.txtms.domain.request.entity.RequestStatus;
 import com.txtms.domain.request.policy.RequestAction;
 import com.txtms.domain.request.policy.RequestPolicy;
 import com.txtms.domain.request.repository.CompletionBundleItemRepository;
@@ -38,6 +39,7 @@ import com.txtms.domain.request.repository.ContentVersionRepository;
 import com.txtms.domain.request.repository.RequestAskRepository;
 import com.txtms.domain.request.repository.RequestHistoryRepository;
 import com.txtms.domain.request.repository.RequestOpinionRepository;
+import com.txtms.domain.request.repository.RequestRevisionRepository;
 import com.txtms.global.config.AppProperties;
 
 import tools.jackson.databind.json.JsonMapper;
@@ -56,6 +58,7 @@ public class RequestAssembler {
     private final RequestOpinionRepository opinions;
     private final RequestAskRepository asks;
     private final RequestHistoryRepository history;
+    private final RequestRevisionRepository revisions;
     private final CompletionBundleRepository bundles;
     private final CompletionBundleItemRepository bundleItems;
     private final RequestPolicy policy;
@@ -65,8 +68,8 @@ public class RequestAssembler {
 
     public RequestAssembler(ContentRepository contents, ContentVersionRepository contentVersions,
             ContentFileRepository files, ContentFileVersionRepository fileVersions, RequestOpinionRepository opinions,
-            RequestAskRepository asks, RequestHistoryRepository history, CompletionBundleRepository bundles,
-            CompletionBundleItemRepository bundleItems, RequestPolicy policy, JsonMapper json,
+            RequestAskRepository asks, RequestHistoryRepository history, RequestRevisionRepository revisions,
+            CompletionBundleRepository bundles, CompletionBundleItemRepository bundleItems, RequestPolicy policy, JsonMapper json,
             AppProperties properties, com.txtms.domain.project.repository.ProjectRepository projects) {
         this.projects = projects;
         this.contents = contents;
@@ -76,6 +79,7 @@ public class RequestAssembler {
         this.opinions = opinions;
         this.asks = asks;
         this.history = history;
+        this.revisions = revisions;
         this.bundles = bundles;
         this.bundleItems = bundleItems;
         this.policy = policy;
@@ -160,13 +164,29 @@ public class RequestAssembler {
         RequestDetail.Recall recall = r.isRecallPending()
                 ? new RequestDetail.Recall(r.getRecallRequestedBy(), r.getRecallRequestedAt(), r.getRecallReason())
                 : null;
+        RequestDetail.Revision revision = revisions.findFirstByRequestIdOrderByRequestedAtDescIdDesc(r.getId())
+                .filter(v -> answersRevision(r.getStatus(), r.getRound(), v.getRound()))
+                .map(v -> new RequestDetail.Revision(v.getRequestedBy(), v.getRequestedAt(), v.getRound(),
+                        v.getReason(), v.getContentKey(), cs.stream().filter(c -> c.getKey().equals(v.getContentKey()))
+                                .map(Content::getTitle).findFirst().orElse(null),
+                        v.getLocation(), v.getExpectation()))
+                .orElse(null);
         RequestDetail.Parent parent = r.getParentRequestId() == null ? null
                 : new RequestDetail.Parent(r.getParentRequestId(), r.getParentContentKey());
 
-        return new RequestDetail(summary, r.getPurpose(), r.getTarget(), r.getBackground(), recall, parent,
+        return new RequestDetail(summary, r.getPurpose(), r.getTarget(), r.getBackground(), recall, revision, parent,
                 contentResponses, opinionResponses, askResponses, policy.eligibleApprovers(s.project(), s.facts()),
                 coReviewers, entries.size(), stageTimes(entries), bundle(r), allowedActions, r.getRowVersion(),
                 r.nextSubmitRound(), variablesRevision(r.getProjectId()));
+    }
+
+    /**
+     * Whether the latest revision request (sent back in {@code revisionRound}) is what the request is working on now:
+     * the next round is under review (also while a question to the requester is open). From the next completion on it
+     * is history only.
+     */
+    static boolean answersRevision(RequestStatus status, int round, int revisionRound) {
+        return (status == RequestStatus.IN_REVIEW || status == RequestStatus.CONFIRMING) && round == revisionRound + 1;
     }
 
     /** The project's variables revision (contract §14.4: correction freshness follows the detail refresh). */

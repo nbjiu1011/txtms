@@ -46,6 +46,14 @@ public class Customer extends BaseEntity {
     @Column(name = "due_soon_days", nullable = false)
     private int dueSoonDays;
 
+    /** SMS {@code 고객센터 {번호}} line; null = not set. */
+    @Column(name = "customer_center_number", length = 20)
+    private String customerCenterNumber;
+
+    /** SMS {@code 무료 수신거부 {번호}} line; null = not set. */
+    @Column(name = "opt_out_number", length = 20)
+    private String optOutNumber;
+
     @Column(name = "deactivation_reason", length = 500)
     private String deactivationReason;
 
@@ -74,11 +82,17 @@ public class Customer extends BaseEntity {
         this.createdBy = createdBy;
     }
 
-    /** Customer admin settings; domain and approval stay fixed. */
-    public void updateSettings(String name, NotifyChannel notifyChannel, int dueSoonDays, Instant now) {
+    /**
+     * Customer admin settings; domain and approval stay fixed. The SMS notice numbers are already trimmed and
+     * validated (null = not set).
+     */
+    public void updateSettings(String name, NotifyChannel notifyChannel, int dueSoonDays, String customerCenterNumber,
+            String optOutNumber, Instant now) {
         this.name = name;
         this.notifyChannel = notifyChannel;
         this.dueSoonDays = dueSoonDays;
+        this.customerCenterNumber = customerCenterNumber;
+        this.optOutNumber = optOutNumber;
         touch(now);
     }
 
@@ -132,6 +146,14 @@ public class Customer extends BaseEntity {
 
     public int getDueSoonDays() {
         return dueSoonDays;
+    }
+
+    public String getCustomerCenterNumber() {
+        return customerCenterNumber;
+    }
+
+    public String getOptOutNumber() {
+        return optOutNumber;
     }
 
     public String getDeactivationReason() {

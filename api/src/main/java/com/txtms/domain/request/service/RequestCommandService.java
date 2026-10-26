@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.txtms.domain.contenttype.entity.ContentType;
 import com.txtms.domain.contenttype.service.ContentTypeService;
+import com.txtms.domain.customer.service.CustomerService;
 import com.txtms.domain.notification.entity.NotificationKind;
 import com.txtms.domain.notification.service.NotificationService;
 import com.txtms.domain.project.entity.Project;
@@ -50,6 +51,7 @@ import com.txtms.domain.request.repository.ContentVersionRepository;
 import com.txtms.domain.request.repository.RequestRepository;
 import com.txtms.domain.request.service.RequestWriteSupport.Ctx;
 import com.txtms.domain.request.validation.PayloadNormalizer;
+import com.txtms.domain.request.validation.SmsNotices;
 import com.txtms.domain.request.validation.SubmitValidator;
 import com.txtms.domain.user.entity.User;
 import com.txtms.domain.user.service.UserService;
@@ -97,6 +99,7 @@ public class RequestCommandService {
     private final SubmitValidator submitValidator;
     private final JsonMapper json;
     private final ContentFingerprint fingerprints;
+    private final CustomerService customers;
     private final AppProperties.Content limits;
 
     public RequestCommandService(RequestRepository requests, ContentRepository contents,
@@ -107,7 +110,7 @@ public class RequestCommandService {
             ProjectAccess projectAccess, UserService userService, ContentTypeService contentTypes,
             VariableService variables, NotificationService notifications, PayloadNormalizer normalizer,
             SubmitValidator submitValidator, JsonMapper json, ContentFingerprint fingerprints,
-            AppProperties properties) {
+            CustomerService customers, AppProperties properties) {
         this.requests = requests;
         this.contents = contents;
         this.contentVersions = contentVersions;
@@ -128,6 +131,7 @@ public class RequestCommandService {
         this.submitValidator = submitValidator;
         this.json = json;
         this.fingerprints = fingerprints;
+        this.customers = customers;
         this.limits = properties.content();
     }
 
@@ -577,7 +581,12 @@ public class RequestCommandService {
         return new SubmitValidator.Input(r.info(), r.getType(),
                 !checkActivity || contentTypes.isActive(r.getType()), !checkActivity || project.isActive(),
                 templates, variables.activeValues(project.getId()), inputs,
-                checkActivity ? Kst.dateOf(support.now()) : null);
+                checkActivity ? Kst.dateOf(support.now()) : null, smsNotices(ctx));
+    }
+
+    /** SMS notice numbers of the request's customer (customer settings). */
+    SmsNotices smsNotices(Ctx ctx) {
+        return SmsNotices.of(customers.require(ctx.facts().customerId()));
     }
 
     /** Cancel before assignment: back to draft, round kept, lead reviewer notified. */

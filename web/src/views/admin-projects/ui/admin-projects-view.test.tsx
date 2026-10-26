@@ -42,14 +42,20 @@ const rows = [project(1, { activeRequestCount: 2 }), project(2, { active: false,
 const page = { content: rows, page: { number: 0, size: 20, totalElements: rows.length, totalPages: 1 } };
 const users = [user(1, "김서연"), user(3, "이도현"), user(7, "한가을"), user(9, "퇴사자", false)];
 
+const noWork = { reviewing: [], requesting: [], leadProjects: [], lastApproverProjects: [], lastAdmin: false, substitutes: [] };
+/** Work in progress per user id (the deactivation impact the role-removal check reads). */
+let impacts: Record<number, unknown> = {};
+
 function setup() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   client.setQueryData(projectKeys.managed(1, 0, 20), page);
   client.setQueryData(userKeys.byCustomer(1), users);
   // refetches after a save answer with the same data
-  vi.spyOn(http, "get").mockImplementation((path: string) =>
-    Promise.resolve(path.includes("/projects/manage") ? page : path.includes("/users") ? users : []) as never,
-  );
+  vi.spyOn(http, "get").mockImplementation((path: string) => {
+    const impact = /\/users\/(\d+)\/deactivation-impact$/.exec(path);
+    if (impact) return Promise.resolve(impacts[Number(impact[1])] ?? noWork) as never;
+    return Promise.resolve(path.includes("/projects/manage") ? page : path.includes("/users") ? users : []) as never;
+  });
   const props: WorkViewProps = {
     tab: { id: "t1", route: "adminProjects", params: {}, dirty: false, title: null },
     active: true,
@@ -128,6 +134,7 @@ describe("AdminProjectsView", () => {
     await waitFor(() => expect(lastToast()).toBe("추가한 구성원의 역할을 하나 이상 선택하세요"));
     fireEvent.click(within(dialog).getByRole("checkbox", { name: "한가을 요청자" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "김서연 제외" }));
+    await waitFor(() => expect(within(dialog).queryByText("김서연")).toBeNull());
     fireEvent.click(within(dialog).getByRole("button", { name: "저장" }));
     await waitFor(() =>
       expect(setMembers).toHaveBeenCalledWith(1, [
@@ -136,6 +143,46 @@ describe("AdminProjectsView", () => {
       ]),
     );
     await waitFor(() => expect(lastToast()).toBe("구성원을 저장했습니다"));
+  });
+
+  it("refuses at once to take a role from a member with work in progress (QA_013)", async () => {
+    impacts = {
+      1: { ...noWork, requesting: [{ id: "REQ-2610-141", projectId: 1, status: "WAITING" }] },
+    };
+    const setMembers = vi.spyOn(projectApi, "setMembers");
+    setup();
+    fireEvent.click(within(row("프로젝트 1")).getByRole("button", { name: "구성원" }));
+    const dialog = await screen.findByRole("dialog", { name: "프로젝트 1 구성원" });
+    const box = within(dialog).getByRole("checkbox", { name: "김서연 요청자" }) as HTMLInputElement;
+    fireEvent.click(box);
+    await waitFor(() =>
+      expect(lastToast()).toBe(
+        "김서연님은 진행 중인 요청 1건(REQ-2610-141)의 요청자라 요청자 역할을 해제할 수 없습니다. 요청을 완료하거나 취소한 뒤 해제하세요",
+      ),
+    );
+    expect(box.checked).toBe(true);
+    fireEvent.click(within(dialog).getByRole("button", { name: "김서연 제외" }));
+    await waitFor(() => expect(within(dialog).getByText("김서연")).toBeTruthy());
+    expect(setMembers).not.toHaveBeenCalled();
+    impacts = {};
+  });
+
+  it("an existing member left without roles is removed on save, not an error (QA_013)", async () => {
+    const setMembers = vi.spyOn(projectApi, "setMembers").mockResolvedValue(project(1, {}));
+    setup();
+    fireEvent.click(within(row("프로젝트 1")).getByRole("button", { name: "구성원" }));
+    const dialog = await screen.findByRole("dialog", { name: "프로젝트 1 구성원" });
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: "김서연 요청자" }));
+    await waitFor(() =>
+      expect((within(dialog).getByRole("checkbox", { name: "김서연 요청자" }) as HTMLInputElement).checked).toBe(false),
+    );
+    fireEvent.click(within(dialog).getByRole("button", { name: "저장" }));
+    await waitFor(() =>
+      expect(setMembers).toHaveBeenCalledWith(1, [
+        { userId: 3, roles: ["REVIEWER"] },
+        { userId: 1, roles: [] },
+      ]),
+    );
   });
 
   it("stops after confirmation and deletes a project without history", async () => {

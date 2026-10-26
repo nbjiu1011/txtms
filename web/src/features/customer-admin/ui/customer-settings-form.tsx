@@ -9,9 +9,12 @@ import {
   NOTIFY_CHANNELS,
   NOTIFY_CHANNEL_LABEL,
   customerKeys,
+  noticeNumberError,
+  noticeNumberValue,
   updateCustomerSettings,
   type Customer,
   type CustomerSettingsPatch,
+  type NoticeNumberField,
   type NotifyChannel,
 } from "@/entities/customer";
 import styles from "./admin.module.css";
@@ -22,19 +25,28 @@ export function dueSoonOptions(current: number): number[] {
   return base.includes(current) ? base : [...base, current].sort((a, b) => a - b);
 }
 
+const NUMBER_FIELDS: NoticeNumberField[] = ["customerCenterNumber", "optOutNumber"];
+
+type NumberInputs = Record<NoticeNumberField, string>;
+
 export interface CustomerSettingsFormProps {
   customer: Customer;
 }
 
 /**
- * 운영 설정 (reference `vCustomer`): the name saves on change (blur / Enter), the selects at once;
- * domain is read-only. Each save is one `PATCH …/settings` with the changed key only.
+ * 운영 설정 (reference `vCustomer`): the name and the SMS notice numbers save on change (blur / Enter),
+ * the selects at once; domain is read-only. Each save is one `PATCH …/settings` with the changed key only.
  */
 export function CustomerSettingsForm({ customer }: CustomerSettingsFormProps) {
   const id = useId();
   const client = useQueryClient();
   const [name, setName] = useState(customer.name);
   const [nameError, setNameError] = useState<string | null>(null);
+  const [numbers, setNumbers] = useState<NumberInputs>({
+    customerCenterNumber: customer.customerCenterNumber ?? "",
+    optOutNumber: customer.optOutNumber ?? "",
+  });
+  const [numberErrors, setNumberErrors] = useState<Partial<NumberInputs>>({});
 
   const save = async (patch: Partial<CustomerSettingsPatch>, done: string): Promise<boolean> => {
     try {
@@ -43,6 +55,11 @@ export function CustomerSettingsForm({ customer }: CustomerSettingsFormProps) {
       const message = isApiError(error) ? error.message : "설정을 저장하지 못했습니다";
       toast(message);
       if ("name" in patch) setNameError(message);
+      for (const field of NUMBER_FIELDS) {
+        if (!(field in patch)) continue;
+        const fieldMessage = isApiError(error) ? error.fieldErrors.find((f) => f.field === field)?.message : undefined;
+        setNumberErrors((current) => ({ ...current, [field]: fieldMessage ?? message }));
+      }
       return false;
     }
     await client.invalidateQueries({ queryKey: customerKeys.all });
@@ -56,6 +73,32 @@ export function CustomerSettingsForm({ customer }: CustomerSettingsFormProps) {
     const ok = await save({ name }, "고객사 이름을 저장했습니다");
     if (!ok && !name.trim()) setName(customer.name);
   };
+
+  // SMS notice numbers save on blur / Enter like the name; blank clears the number (null)
+  const saveNumber = async (field: NoticeNumberField) => {
+    const value = noticeNumberValue(numbers[field]);
+    const invalid = noticeNumberError(field, numbers[field]);
+    setNumberErrors((current) => ({ ...current, [field]: invalid ?? undefined }));
+    if (invalid || value === (customer[field] ?? null)) return;
+    const ok = await save({ [field]: value }, "문자 안내 번호를 저장했습니다");
+    if (ok) setNumbers((current) => ({ ...current, [field]: value ?? "" }));
+  };
+
+  const numberInput = (field: NoticeNumberField, placeholder: string) => (
+    <Input
+      id={`${id}-${field}`}
+      value={numbers[field]}
+      placeholder={placeholder}
+      inputMode="tel"
+      aria-invalid={numberErrors[field] ? true : undefined}
+      aria-describedby={`${id}-${field}-hint`}
+      onChange={(e) => setNumbers((current) => ({ ...current, [field]: e.target.value }))}
+      onBlur={() => void saveNumber(field)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") void saveNumber(field);
+      }}
+    />
+  );
 
   return (
     <div className={styles.grid2}>
@@ -103,6 +146,22 @@ export function CustomerSettingsForm({ customer }: CustomerSettingsFormProps) {
             </option>
           ))}
         </Select>
+      </Field>
+      <Field
+        label="고객센터 번호"
+        htmlFor={`${id}-customerCenterNumber`}
+        hint="문자 「고객센터 안내」 문구에 씁니다. 비워 두면 안내를 넣을 수 없습니다."
+        error={numberErrors.customerCenterNumber}
+      >
+        {numberInput("customerCenterNumber", "예: 1588-0000")}
+      </Field>
+      <Field
+        label="무료 수신거부 번호"
+        htmlFor={`${id}-optOutNumber`}
+        hint="문자 「수신거부 안내」 문구에 씁니다. 비워 두면 안내를 넣을 수 없습니다."
+        error={numberErrors.optOutNumber}
+      >
+        {numberInput("optOutNumber", "예: 080-000-0000")}
       </Field>
     </div>
   );

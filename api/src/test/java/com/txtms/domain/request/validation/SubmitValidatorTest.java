@@ -24,15 +24,19 @@ class SubmitValidatorTest {
 
     private final JsonMapper json = JsonMapper.builder().build();
     private final SubmitValidator validator = new SubmitValidator(new SubmitValidator.Limits(10, 100 * MB),
-            new ChannelSpecCheck(new ChannelSpecCheck.Spec(1000, 5, 14, 90, 2000), "고객센터 1588-0000",
-                    "무료 수신거부 080-000-0000"));
+            new ChannelSpecCheck(new ChannelSpecCheck.Spec(1000, 5, 14, 90, 2000)));
+    private static final SmsNotices NOTICES = new SmsNotices("1588-0000", "080-000-0000");
 
     private static final RequestInfo FULL = new RequestInfo("제목", LocalDate.of(2026, 10, 20), "목적", "대상", "배경", null,
             Urgency.NORMAL);
     private static final Map<String, String> VARS = Map.of("customer_name", "홍길동", "event_url", "https://a.kr/e");
 
     private Input input(ContentType type, RequestInfo info, List<ContentInput> contents) {
-        return new Input(info, type, true, true, Set.of("HB_POINT_01"), VARS, contents, null);
+        return input(type, info, contents, NOTICES);
+    }
+
+    private Input input(ContentType type, RequestInfo info, List<ContentInput> contents, SmsNotices notices) {
+        return new Input(info, type, true, true, Set.of("HB_POINT_01"), VARS, contents, null, notices);
     }
 
     private ContentInput content(String key, String payload, FileInput... files) {
@@ -66,7 +70,7 @@ class SubmitValidatorTest {
     void requestInformationAndTypeAndProjectRules() {
         RequestInfo empty = new RequestInfo(" ", null, "", null, "", null, Urgency.NORMAL);
         SubmitValidator.Result r = validator.validate(new Input(empty, ContentType.FREEFORM, false, false, Set.of(),
-                Map.of(), List.of(), null));
+                Map.of(), List.of(), null, NOTICES));
         assertThat(r.details()).containsExactly("요청 정보: 제목", "요청 정보: 희망 납기", "요청 정보: 목적", "요청 정보: 대상 고객",
                 "요청 정보: 배경", "요청 정보: 유형", "콘텐츠가 1건 이상 필요합니다", "사용 중인 프로젝트에서 검수를 요청하세요");
         assertThat(r.fieldErrors()).extracting(f -> f.field() + "=" + f.message()).containsExactly(
@@ -122,6 +126,30 @@ class SubmitValidatorTest {
                 + "a".repeat(84) + "똠😀똠\",\"customerCenter\":false,\"optOut\":false}");
         assertThat(sms.ok()).isTrue();
         assertThat(sms.warnings()).containsExactly("C1 콘텐츠 1: EUC-KR로 표현할 수 없는 문자: 똠, 😀");
+    }
+
+    @Test
+    void smsNoticeLinesUseTheCustomersOwnNumbers() {
+        String flagged = "{\"sender\":\"\",\"body\":\"" + "a".repeat(60)
+                + "\",\"customerCenter\":true,\"optOut\":true}";
+        // 60 + "\n고객센터 02-123-4567" (21) + "\n무료 수신거부 080-1234-5678" (28) = 109 bytes
+        SubmitValidator.Result own = validator.validate(input(ContentType.SMS, FULL,
+                List.of(content("C1", flagged)), new SmsNotices("02-123-4567", "080-1234-5678")));
+        assertThat(own.ok()).isTrue();
+        assertThat(own.warnings()).containsExactly("C1 콘텐츠 1: SMS 90바이트 초과 — LMS 예상 전환 (109바이트)");
+        // without numbers the lines are left out (60 bytes, a short SMS) and each set flag is a warning, never a block
+        SubmitValidator.Result none = validator.validate(input(ContentType.SMS, FULL,
+                List.of(content("C1", flagged)), SmsNotices.NONE));
+        assertThat(none.ok()).isTrue();
+        assertThat(none.warnings()).containsExactly("C1 콘텐츠 1: 고객센터 번호 미설정 (고객사 설정에서 등록)",
+                "C1 콘텐츠 1: 수신거부 번호 미설정 (고객사 설정에서 등록)");
+        // only the missing one is warned; an unset flag needs no number
+        SubmitValidator.Result partial = validator.validate(input(ContentType.SMS, FULL,
+                List.of(content("C1", flagged)), new SmsNotices("1588-0000", null)));
+        assertThat(partial.warnings()).containsExactly("C1 콘텐츠 1: 수신거부 번호 미설정 (고객사 설정에서 등록)");
+        SubmitValidator.Result unflagged = validator.validate(input(ContentType.SMS, FULL, List.of(content("C1",
+                "{\"sender\":\"\",\"body\":\"안내\",\"customerCenter\":false,\"optOut\":false}")), SmsNotices.NONE));
+        assertThat(unflagged.warnings()).isEmpty();
     }
 
     @Test
@@ -196,15 +224,15 @@ class SubmitValidatorTest {
         java.time.LocalDate today = java.time.LocalDate.of(2026, 10, 19);
         RequestInfo past = new RequestInfo("제목", today.minusDays(14), "목적", "대상", "배경", null, Urgency.NORMAL);
         SubmitValidator.Result r = validator.validate(new Input(past, ContentType.FREEFORM, true, true, Set.of(),
-                Map.of(), List.of(), today));
+                Map.of(), List.of(), today, NOTICES));
         assertThat(r.details()).contains("요청 정보: 희망 납기(지난 날짜)");
         assertThat(r.fieldErrors()).extracting(f -> f.field() + "=" + f.message())
                 .contains("hopeDueDate=희망 납기는 오늘이나 그 이후 날짜로 지정하세요");
         // today itself is fine; the final check on completion (no today) skips the rule
         RequestInfo onToday = new RequestInfo("제목", today, "목적", "대상", "배경", null, Urgency.NORMAL);
         assertThat(validator.validate(new Input(onToday, ContentType.FREEFORM, true, true, Set.of(), Map.of(),
-                List.of(), today)).details()).doesNotContain("요청 정보: 희망 납기(지난 날짜)");
+                List.of(), today, NOTICES)).details()).doesNotContain("요청 정보: 희망 납기(지난 날짜)");
         assertThat(validator.validate(new Input(past, ContentType.FREEFORM, true, true, Set.of(), Map.of(),
-                List.of(), null)).details()).doesNotContain("요청 정보: 희망 납기(지난 날짜)");
+                List.of(), null, NOTICES)).details()).doesNotContain("요청 정보: 희망 납기(지난 날짜)");
     }
 }

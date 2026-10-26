@@ -32,7 +32,8 @@ public final class DatasetRuleValidator {
     public static final String SUMMARY = "교정 규칙을 확인하세요";
     static final int MAX_DETAILS = 100;
     static final int RULE_ID_MAX = 50;
-    static final int EXPR_MAX = 500;
+    /** Expressions and regular expressions (V12: 2,000, was 500). */
+    static final int EXPR_MAX = 2000;
     static final int LABEL_MAX = 100;
     static final int DESCRIPTION_MAX = 5000;
 

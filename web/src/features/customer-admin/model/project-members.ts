@@ -19,14 +19,21 @@ export function removeMemberRow(rows: MemberRow[], userId: number): MemberRow[] 
 }
 
 /**
- * First client-side problem, in the server's order: requester and reviewer together, a row without roles, no approver
- * on an approval customer. The rest (requests in progress) is checked by the server.
+ * First client-side problem, in the server's order: requester and reviewer together, a newly added row without roles,
+ * no approver on an approval customer. An existing member left without roles is removed on save (like 제외), not an
+ * error (QA_013). Work in progress is checked when a box is unchecked and again by the server.
  */
-export function memberRowsProblem(rows: MemberRow[], approvalEnabled: boolean): string | null {
+export function memberRowsProblem(
+  rows: MemberRow[],
+  approvalEnabled: boolean,
+  existing: ReadonlySet<number> = new Set(),
+): string | null {
   if (rows.some((r) => r.roles.includes("REQUESTER") && r.roles.includes("REVIEWER"))) {
     return "요청자와 검수자는 함께 줄 수 없습니다";
   }
-  if (rows.some((r) => r.roles.length === 0)) return "추가한 구성원의 역할을 하나 이상 선택하세요";
+  if (rows.some((r) => r.roles.length === 0 && !existing.has(r.userId))) {
+    return "추가한 구성원의 역할을 하나 이상 선택하세요";
+  }
   if (approvalEnabled && !rows.some((r) => r.roles.includes("APPROVER"))) return "승인자를 한 명 이상 지정하세요";
   return null;
 }

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import com.txtms.domain.correction.dto.DatasetDtos.AssignmentResponse;
 import com.txtms.domain.correction.entity.DatasetScope;
+import com.txtms.domain.customer.dto.CustomerResponse;
 import com.txtms.domain.customer.entity.NotifyChannel;
 import com.txtms.domain.mail.MailKind;
 import com.txtms.domain.mail.OutboundEmail;
@@ -134,9 +135,27 @@ class ResponseShapeTest {
         assertThat(assignment.has("checkedByName")).isTrue();
         assertThat(assignment.path("checkedByName").isNull()).isTrue();
         JsonNode customer = tree(new OpsCustomer(3, "새봄은행", "saebom.co.kr", false, true, false, NotifyChannel.IN_APP,
-                3, AT, null, null, null, 1, 0, 0, 0, 0, 0, false, List.of(), List.of()));
+                3, null, null, AT, null, null, null, 1, 0, 0, 0, 0, 0, false, List.of(), List.of()));
         assertThat(customer.has("createdByName")).isTrue();
         assertThat(customer.path("createdByName").isNull()).isTrue();
+        // OpsCustomer = Customer + operator figures: the SMS notice numbers are there too
+        assertThat(customer.has("customerCenterNumber")).isTrue();
+        assertThat(customer.path("customerCenterNumber").isNull()).isTrue();
+        assertThat(customer.has("optOutNumber")).isTrue();
+    }
+
+    @Test
+    void customerAlwaysCarriesBothSmsNumbers() {
+        JsonNode unset = tree(new CustomerResponse(1, "한빛카드", "hanbitcard.co.kr", true, true, true,
+                NotifyChannel.IN_APP, 3, null, null, AT));
+        assertThat(unset.has("customerCenterNumber")).isTrue();
+        assertThat(unset.path("customerCenterNumber").isNull()).isTrue();
+        assertThat(unset.has("optOutNumber")).isTrue();
+        assertThat(unset.path("optOutNumber").isNull()).isTrue();
+        JsonNode set = tree(new CustomerResponse(1, "한빛카드", "hanbitcard.co.kr", true, true, true,
+                NotifyChannel.IN_APP, 3, "1588-0000", "080-000-0000", AT));
+        assertThat(set.path("customerCenterNumber").asString()).isEqualTo("1588-0000");
+        assertThat(set.path("optOutNumber").asString()).isEqualTo("080-000-0000");
     }
 
     @Test

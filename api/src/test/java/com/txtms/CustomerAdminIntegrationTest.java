@@ -326,6 +326,47 @@ class CustomerAdminIntegrationTest extends IntegrationTestBase {
         expect(200, admin, patch(base + "/settings"), Map.of("dueSoonDays", 2));
         assertThat(auditCount("고객사 설정 변경", t.customerId())).isEqualTo(1); // no change, no record
 
+        // ---- SMS notice numbers (§28): unset by default, format errors, trim, keep when omitted, clear
+        assertThat(settings.has("customerCenterNumber")).isTrue();
+        assertThat(settings.path("customerCenterNumber").isNull()).isTrue();
+        assertThat(settings.has("optOutNumber")).isTrue();
+        assertThat(settings.path("optOutNumber").isNull()).isTrue();
+        JsonNode badCenter = expect(400, admin, patch(base + "/settings"), Map.of("customerCenterNumber",
+                "1588 0000"));
+        assertThat(badCenter.path("code").asString()).isEqualTo("VALIDATION_FAILED");
+        assertThat(badCenter.path("message").asString()).isEqualTo("고객센터 번호 형식을 확인하세요 (예: 1588-0000)");
+        assertThat(badCenter.path("fieldErrors").get(0).path("field").asString()).isEqualTo("customerCenterNumber");
+        JsonNode badOptOut = expect(400, admin, patch(base + "/settings"), Map.of("customerCenterNumber",
+                "1588-0000", "optOutNumber", "080-수신거부"));
+        assertThat(badOptOut.path("message").asString()).isEqualTo("수신거부 번호 형식을 확인하세요 (예: 080-000-0000)");
+        assertThat(badOptOut.path("fieldErrors").get(0).path("field").asString()).isEqualTo("optOutNumber");
+        assertThat(auditCount("고객사 설정 변경", t.customerId())).isEqualTo(1); // refused: nothing saved
+        JsonNode numbers = expect(200, admin, patch(base + "/settings"), Map.of("customerCenterNumber",
+                " 02-123-4567 ", "optOutNumber", "080-000-0000"));
+        assertThat(numbers.path("customerCenterNumber").asString()).isEqualTo("02-123-4567");
+        assertThat(numbers.path("optOutNumber").asString()).isEqualTo("080-000-0000");
+        assertThat(numbers.path("name").asString()).isEqualTo("새 고객사명");
+        assertThat(lastAuditDetail("고객사 설정 변경", t.customerId()))
+                .isEqualTo("고객센터 번호 없음 → 02-123-4567 / 수신거부 번호 없음 → 080-000-0000");
+        JsonNode kept = expect(200, admin, patch(base + "/settings"), Map.of("customerCenterNumber", "02-123-4567",
+                "dueSoonDays", 2));
+        assertThat(kept.path("optOutNumber").asString()).isEqualTo("080-000-0000");
+        assertThat(auditCount("고객사 설정 변경", t.customerId())).isEqualTo(2); // same values, no record
+        JsonNode listed = getJson(admin, "/api/customers").get(0);
+        assertThat(listed.path("customerCenterNumber").asString()).isEqualTo("02-123-4567");
+        assertThat(listed.path("optOutNumber").asString()).isEqualTo("080-000-0000");
+        Map<String, Object> clear = new LinkedHashMap<>();
+        clear.put("customerCenterNumber", null);
+        clear.put("optOutNumber", "");
+        JsonNode cleared = expect(200, admin, patch(base + "/settings"), clear);
+        assertThat(cleared.has("customerCenterNumber")).isTrue();
+        assertThat(cleared.path("customerCenterNumber").isNull()).isTrue();
+        assertThat(cleared.path("optOutNumber").isNull()).isTrue();
+        assertThat(lastAuditDetail("고객사 설정 변경", t.customerId()))
+                .isEqualTo("고객센터 번호 02-123-4567 → 없음 / 수신거부 번호 080-000-0000 → 없음");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM customers WHERE id = ? AND customer_center_number IS NULL "
+                + "AND opt_out_number IS NULL", Integer.class, t.customerId())).isEqualTo(1);
+
         // ---- outbox and audit log pages (customer scoped, newest first)
         JsonNode outbox = getJson(admin, base + "/outbox?size=2");
         assertThat(outbox.path("page").path("totalElements").asInt()).isEqualTo(3);

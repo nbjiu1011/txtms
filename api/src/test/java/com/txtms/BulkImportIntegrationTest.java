@@ -2,6 +2,7 @@ package com.txtms;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import java.io.ByteArrayInputStream;
@@ -151,9 +152,18 @@ class BulkImportIntegrationTest extends IntegrationTestBase {
         // the 발신자 column is free text: an empty cell is no error
         assertThat(rows.get(1).path("errors").toString()).isEqualTo("[\"수신거부 값은 Y 또는 N\"]");
         assertThat(rows.get(1).path("payload").path("sender").asString()).isEmpty();
-        // 1,974 + the opt-out line (27) = 2,001 bytes: a warning only
+        // a new customer has no opt-out number: the line is left out (1,974 bytes) and the flagged rows are warned
         assertThat(rows.get(2).path("errors")).isEmpty();
-        assertThat(rows.get(2).path("warnings").toString()).isEqualTo("[\"LMS 2,000바이트 초과 (2,001바이트)\"]");
+        assertThat(rows.get(2).path("warnings").toString()).isEqualTo(
+                "[\"SMS 90바이트 초과 — LMS 예상 전환 (1,974바이트)\",\"수신거부 번호 미설정 (고객사 설정에서 등록)\"]");
+        assertThat(rows.get(0).path("warnings").toString()).isEqualTo("[\"수신거부 번호 미설정 (고객사 설정에서 등록)\"]");
+
+        // with the customer's own number: 1,974 + "\n무료 수신거부 080-1234-5678" (28) = 2,002 bytes, a warning only
+        expect(200, login(t.admin()), patch("/api/customers/" + t.customerId() + "/settings"),
+                Map.of("optOutNumber", "080-1234-5678"));
+        rows = read(upload(req, "/api/requests/" + sms + "/bulk-import/preview", "s.xlsx", file, null)).path("rows");
+        assertThat(rows.get(2).path("errors")).isEmpty();
+        assertThat(rows.get(2).path("warnings").toString()).isEqualTo("[\"LMS 2,000바이트 초과 (2,002바이트)\"]");
         assertThat(rows.get(0).path("warnings")).isEmpty();
 
         String freeform = expect(201, req, post("/api/requests"), Map.of("projectId", t.projectId(),

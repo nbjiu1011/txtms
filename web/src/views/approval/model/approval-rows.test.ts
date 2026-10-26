@@ -9,10 +9,16 @@ describe("approval screen rows", () => {
       id: r.id,
       title: r.title,
       round: "2차",
-      primaryReviewerId: r.primaryReviewerId,
       contents: "2건 v2 v1",
-      due: "10월 8일",
       canProcess: true,
+      type: r.type,
+      requesterId: r.requesterId,
+      primaryReviewerId: r.primaryReviewerId,
+      reviewerIds: r.reviewerIds,
+      dueDate: "2026-10-08",
+      urgency: r.urgency,
+      overdue: r.overdue,
+      dueSoon: r.dueSoon,
     });
     expect(toApprovalQueueRow({ ...r, approvable: false }).canProcess).toBe(false);
   });

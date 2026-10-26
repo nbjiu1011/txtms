@@ -308,11 +308,18 @@ public class DemoDataSeeder implements ApplicationRunner {
 
         // ------------------------------------------------------------------ organization
 
+        /** Demo SMS notice numbers (customer settings) so the notice lines of the demo SMS contents are set. */
+        private Customer withSmsNumbers(Customer customer, Instant at) {
+            customer.updateSettings(customer.getName(), customer.getNotifyChannel(), customer.getDueSoonDays(),
+                    "1588-0000", "080-000-0000", at);
+            return customer;
+        }
+
         void seedCustomersAndUsers() {
-            c.put("c1", customers.save(new Customer("한빛카드", "hanbitcard.co.kr", true, true, NotifyChannel.IN_APP, 3,
-                    null, at(-120))));
-            c.put("c2", customers.save(new Customer("도담생명", "dodamlife.com", false, true, NotifyChannel.IN_APP, 3,
-                    null, at(-74))));
+            c.put("c1", customers.save(withSmsNumbers(new Customer("한빛카드", "hanbitcard.co.kr", true, true,
+                    NotifyChannel.IN_APP, 3, null, at(-120)), at(-120))));
+            c.put("c2", customers.save(withSmsNumbers(new Customer("도담생명", "dodamlife.com", false, true,
+                    NotifyChannel.IN_APP, 3, null, at(-74)), at(-74))));
 
             user("u1", "c1", "김서연", "카드마케팅팀", "seoyeon.kim@hanbitcard.co.kr", "#3C6E71", false);
             user("u2", "c1", "박지훈", "콘텐츠검수팀", "jihoon.park@hanbitcard.co.kr", "#8C5E3C", false);

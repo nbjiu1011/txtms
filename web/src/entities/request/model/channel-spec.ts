@@ -1,5 +1,5 @@
 import { resolveVariables } from "./payload";
-import { smsFullText, textBytes, textChars, unsupportedChars } from "./sms";
+import { smsFullText, textBytes, textChars, unsupportedChars, type SmsNoticeNumbers } from "./sms";
 import type { AlimtalkPayload, ChannelSpec, SmsPayload } from "./types";
 
 /**
@@ -59,7 +59,7 @@ export function checkAlimtalk(
 export type SmsKind = "SMS" | "LMS" | "OVER";
 
 export interface SmsCheck {
-  /** Bytes of body + notice lines. */
+  /** Bytes of body + the notice lines that are sent (number set). */
   bytes: Measure;
   /** `null` until the spec is known. */
   kind: SmsKind | null;
@@ -72,12 +72,14 @@ export function smsKind(bytes: number, spec: ChannelSpec["sms"]): SmsKind {
   return bytes > spec.smsMaxBytes ? "LMS" : "SMS";
 }
 
+/** `numbers`: the request customer's notice numbers — a line without a number is not counted. */
 export function checkSms(
   payload: Pick<SmsPayload, "body" | "customerCenter" | "optOut">,
+  numbers: SmsNoticeNumbers | null | undefined,
   spec: ChannelSpec["sms"] | null,
   values?: ReadonlyMap<string, string>,
 ): SmsCheck {
-  const text = smsFullText(payload);
+  const text = smsFullText(payload, numbers);
   const bytes = measure(text, values, textBytes);
   return {
     bytes,
