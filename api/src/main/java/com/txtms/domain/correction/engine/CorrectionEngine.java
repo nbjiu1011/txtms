@@ -30,7 +30,7 @@ import org.slf4j.LoggerFactory;
  *
  * Partially overlapping candidates that do not contain one another are all reported (§5 "모두 노출"). Matching is
  * case-sensitive; patterns use {@link Pattern} without flags ({@code \d} stays ASCII, no
- * {@code UNICODE_CHARACTER_CLASS}). Occurrences of one expression or pattern do not overlap (scanned left to right).
+ * {@code UNICODE_CHARACTER_CLASS}), plus the PCRE exclude idiom {@code …(*SKIP)(*FAIL)|…} ({@link PcreVerbs}). Occurrences of one expression or pattern do not overlap (scanned left to right).
  * Indices are UTF-16 code units. A pattern rule that exceeds the time budget on a field contributes nothing for that
  * field (logged).
  */
@@ -38,9 +38,13 @@ public final class CorrectionEngine {
 
     private static final Logger log = LoggerFactory.getLogger(CorrectionEngine.class);
 
-    /** A rule ready to run: expression rules have no pattern; {@code recommended} is null for description-only. */
-    private record Compiled(CorrectionRule rule, Pattern pattern, ReplacementTemplate template, String recommended,
-            String protector) {
+    /**
+     * A rule ready to run: expression rules have no pattern; {@code recommended} is null for description-only.
+     * {@code excludes}: the pattern had {@code (*SKIP)(*FAIL)} alternatives, so only matches through
+     * {@link PcreVerbs#KEEP} count.
+     */
+    private record Compiled(CorrectionRule rule, Pattern pattern, boolean excludes, ReplacementTemplate template,
+            String recommended, String protector) {
     }
 
     private record Candidate(Compiled source, int start, int end, String detected, String recommended,
@@ -92,27 +96,32 @@ public final class CorrectionEngine {
             }
             String recommended = CorrectionRule.offersReplacement(rule.recommendedExpr()) ? rule.recommendedExpr()
                     : null;
-            return new Compiled(rule, null, null, recommended, recommended);
+            return new Compiled(rule, null, false, null, recommended, recommended);
         }
         if (CorrectionRule.present(rule.recommendedExpr())) {
             throw new IllegalArgumentException("original_pattern 규칙의 권장 값은 recommended_pattern에 입력하세요");
         }
+        PcreVerbs.Translated translated = PcreVerbs.translate(rule.originalPattern());
         Pattern p;
         try {
-            p = Pattern.compile(rule.originalPattern());
+            p = Pattern.compile(translated.pattern());
         } catch (PatternSyntaxException e) {
+            // a position after a removed verb would point into the rewritten pattern, not the customer's
+            boolean exact = e.getIndex() >= 0 && (translated.verbAt() < 0 || e.getIndex() < translated.verbAt());
             throw new IllegalArgumentException("original_pattern 정규식 오류: " + e.getDescription()
-                    + (e.getIndex() >= 0 ? " (위치 " + e.getIndex() + ")" : ""));
+                    + (exact ? " (위치 " + e.getIndex() + ")" : ""));
         }
+        // the marker group is the last one and not the customer's
+        int groups = p.matcher("").groupCount() - (translated.excludes() ? 1 : 0);
         ReplacementTemplate template = null;
         if (CorrectionRule.offersReplacement(rule.recommendedPattern())) {
             try {
-                template = ReplacementTemplate.parse(rule.recommendedPattern(), p.matcher("").groupCount());
+                template = ReplacementTemplate.parse(rule.recommendedPattern(), groups);
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException("recommended_pattern이 " + e.getMessage());
             }
         }
-        return new Compiled(rule, p, template, null, null);
+        return new Compiled(rule, p, translated.excludes(), template, null, null);
     }
 
     public int ruleCount() {
@@ -161,8 +170,8 @@ public final class CorrectionEngine {
         try {
             Matcher m = rule.pattern().matcher(new DeadlineCharSequence(text, System.nanoTime() + timeoutNanos));
             while (m.find()) {
-                if (m.end() == m.start()) {
-                    continue;
+                if (m.end() == m.start() || rule.excludes() && m.start(PcreVerbs.KEEP) < 0) {
+                    continue; // empty, or an excluded alternative (searching resumes after it, as PCRE's SKIP)
                 }
                 String recommended = rule.template() == null ? null : rule.template().expand(m);
                 found.add(new Candidate(rule, m.start(), m.end(), text.substring(m.start(), m.end()), recommended,
