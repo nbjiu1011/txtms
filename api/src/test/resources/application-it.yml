@@ -22,6 +22,8 @@ app:
     refresh-cookie-secure: false
   demo:
     enabled: true
+    # off here like the local profile; PersonaLoginIntegrationTest switches it on
+    persona-login-enabled: false
     default-password: "Txtms!2026"
   storage:
     local-root: build/it-storage

@@ -115,9 +115,9 @@ app:
     enabled: ${DEMO_ENABLED:false}
     # Password given to demo accounts when they are first seeded.
     default-password: ${DEMO_DEFAULT_PASSWORD:}
-    # One-click persona login (persona list, demo-login, persona switcher). Needs demo mode; off by default so
-    # everyone logs in with email and password.
-    persona-login-enabled: false
+    # One-click persona login (persona list, demo-login, persona switcher) on the login screen. Needs demo mode, so it
+    # is never open in production. On for the dev server's test period; DEMO_PERSONA_LOGIN_ENABLED=false turns it off.
+    persona-login-enabled: ${DEMO_PERSONA_LOGIN_ENABLED:true}
     # Temporary self sign-up page (/signup) for trying every role. Needs demo mode, so it is never open in production.
     signup-enabled: ${DEMO_SIGNUP_ENABLED:true}
   attachment:
