@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isApiError } from "@/shared/api";
 import { toast } from "@/shared/ui";
-import { Button, Field, Input } from "@/shared/common";
+import { Button, Field, Input, PasswordInput } from "@/shared/common";
 import type { AuthTokenKind } from "@/entities/me";
 import { authApi } from "../api/auth-api";
 import {
@@ -63,9 +63,8 @@ export function TokenPasswordForm({ token, kind, defaultName, onSuccess }: Token
         />
       </Field>
       <Field label="비밀번호" htmlFor="invite-password" error={errors.password?.message}>
-        <Input
+        <PasswordInput
           id="invite-password"
-          type="password"
           autoComplete="new-password"
           aria-invalid={errors.password ? true : undefined}
           aria-describedby={errors.password ? "invite-password-error invite-password-policy" : "invite-password-policy"}

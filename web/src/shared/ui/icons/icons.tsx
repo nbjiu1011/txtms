@@ -59,6 +59,7 @@ const PATHS = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  pen: <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
   x: <path d="M6 6l12 12M18 6L6 18" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   copy: (

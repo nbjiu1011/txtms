@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { cn } from "@/shared/lib";
 import { Icon } from "@/shared/ui";
 import { Button } from "@/shared/common";
 import { ContentTypeChip, type Content, type RequestDetail } from "@/entities/request";
 import type { UserDirectory } from "@/entities/user";
+import { AiDraftModal } from "@/features/ai-draft";
 import styles from "./work.module.css";
 
 /** Footer actions of a draft's content list (reference `.clist-f`). */
@@ -33,6 +35,7 @@ export interface ContentListProps {
 /** `aside.clist` — content items (version, files, edit lock) and the draft footer actions. */
 export function ContentList(props: ContentListProps) {
   const { request: r, titleOf, editingKeys = [], users, meId, selected, onSelect, onOpen, actions } = props;
+  const [aiOpen, setAiOpen] = useState(false);
   return (
     <aside className={styles.clist} aria-label="콘텐츠 목록">
       <div className={styles.clistH}>
@@ -53,6 +56,11 @@ export function ContentList(props: ContentListProps) {
       ))}
       {actions ? (
         <div className={styles.clistF}>
+          {/* QA: preview of the planned AI draft feature (opens a 준비 중 popup) */}
+          <Button size="sm" onClick={() => setAiOpen(true)}>
+            <Icon name="pen" />
+            AI 초안 생성
+          </Button>
           <Button size="sm" onClick={actions.onAdd}>
             <Icon name="plus" />
             콘텐츠 추가
@@ -69,6 +77,7 @@ export function ContentList(props: ContentListProps) {
           ) : null}
         </div>
       ) : null}
+      {actions ? <AiDraftModal open={aiOpen} onClose={() => setAiOpen(false)} /> : null}
     </aside>
   );
 }

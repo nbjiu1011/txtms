@@ -5,7 +5,7 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isApiError } from "@/shared/api";
 import { toast } from "@/shared/ui";
-import { Button, Checkbox, Field, Input } from "@/shared/common";
+import { Button, Checkbox, Field, Input, PasswordInput } from "@/shared/common";
 import { authApi } from "../api/auth-api";
 import { loginSchema, type LoginValues } from "../model/schemas";
 import { applySession } from "../model/session";
@@ -56,9 +56,8 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           />
         </Field>
         <Field label="비밀번호" htmlFor="lg-p" error={errors.password?.message}>
-          <Input
+          <PasswordInput
             id="lg-p"
-            type="password"
             autoComplete="current-password"
             aria-invalid={errors.password ? true : undefined}
             aria-describedby={errors.password ? "lg-p-error" : undefined}

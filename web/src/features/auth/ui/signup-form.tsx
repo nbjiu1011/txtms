@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { isApiError } from "@/shared/api";
 import { cn } from "@/shared/lib";
 import { toast } from "@/shared/ui";
-import { Button, Field, Input, Select } from "@/shared/common";
+import { Button, Field, Input, PasswordInput, Select } from "@/shared/common";
 import type { SignupCustomer, SignupRole } from "@/entities/me";
 import { authApi } from "../api/auth-api";
 import { PASSWORD_POLICY_TEXT } from "../model/schemas";
@@ -220,9 +220,8 @@ export function SignupForm({ customers, onSuccess }: SignupFormProps) {
           hint={PASSWORD_POLICY_TEXT}
           error={errors.password?.message}
         >
-          <Input
+          <PasswordInput
             id="signup-password"
-            type="password"
             autoComplete="new-password"
             aria-invalid={errors.password ? true : undefined}
             aria-describedby="signup-password-hint"

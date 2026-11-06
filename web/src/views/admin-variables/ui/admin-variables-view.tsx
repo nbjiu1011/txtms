@@ -3,7 +3,7 @@
 import { Fragment, useState } from "react";
 import { LIST_PAGE_SIZE, formatDateTime, useClampPage, useListPage } from "@/shared/lib";
 import { Empty, Page, PageHeader, Panel } from "@/shared/ui";
-import { Button, DataTable, RowLink, Select, type DataTableColumn } from "@/shared/common";
+import { Button, DataTable, FilterBar, FilterField, RowLink, Select, type DataTableColumn } from "@/shared/common";
 import {
   VARIABLE_TYPE_LABEL,
   logsByVariable,
@@ -72,25 +72,23 @@ export function AdminVariablesView({ context }: WorkViewProps) {
         title="변수 관리"
         description="진행 중 문안에는 현재 값, 완료 묶음에는 완료 당시 값을 적용합니다. 변수를 누르면 편집하거나 삭제할 수 있습니다."
         actions={
-          // Reference quirk kept: the full-width select wraps 변수 등록 onto the next line.
-          <>
-            <Select
-              aria-label="프로젝트"
-              value={projectId ?? ""}
-              onChange={(e) => setSelected(Number(e.target.value))}
-            >
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </Select>
-            <Button variant="pri" disabled={projectId === null} onClick={() => setEditing({ variable: null })}>
-              변수 등록
-            </Button>
-          </>
+          <Button variant="pri" disabled={projectId === null} onClick={() => setEditing({ variable: null })}>
+            변수 등록
+          </Button>
         }
       />
+      {/* QA_017: the project choice sits under the title like the other lists' filters, not beside 변수 등록 */}
+      <FilterBar label="변수 조회 조건">
+        <FilterField label="프로젝트" htmlFor="vars-project">
+          <Select id="vars-project" value={projectId ?? ""} onChange={(e) => setSelected(Number(e.target.value))}>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </Select>
+        </FilterField>
+      </FilterBar>
       <Panel aria-busy={variables.isFetching}>
         {projectId === null ? (
           <Empty title="프로젝트가 없습니다" description="프로젝트 관리에서 프로젝트를 먼저 추가하세요." />

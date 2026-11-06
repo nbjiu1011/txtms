@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { serverFormError } from "@/shared/api";
 import { toast } from "@/shared/ui";
-import { Button, Field, Input } from "@/shared/common";
+import { Button, Field, PasswordInput } from "@/shared/common";
 import { meApi } from "@/entities/me";
 import {
   PASSWORD_POLICY_TEXT,
@@ -60,9 +60,8 @@ export function PasswordChangeForm() {
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate aria-label="비밀번호 변경">
       <Field label="현재 비밀번호" htmlFor="pw-current" error={errors.currentPassword?.message}>
-        <Input
+        <PasswordInput
           id="pw-current"
-          type="password"
           autoComplete="current-password"
           aria-invalid={errors.currentPassword ? true : undefined}
           aria-describedby={described("pw-current", !!errors.currentPassword)}
@@ -71,9 +70,8 @@ export function PasswordChangeForm() {
       </Field>
       <div className={styles.pair}>
         <Field label="새 비밀번호" htmlFor="pw-new" hint={PASSWORD_POLICY_TEXT} error={errors.newPassword?.message}>
-          <Input
+          <PasswordInput
             id="pw-new"
-            type="password"
             autoComplete="new-password"
             aria-invalid={errors.newPassword ? true : undefined}
             aria-describedby={described("pw-new", !!errors.newPassword, "pw-new-hint")}
@@ -81,9 +79,8 @@ export function PasswordChangeForm() {
           />
         </Field>
         <Field label="새 비밀번호 확인" htmlFor="pw-confirm" error={errors.newPasswordConfirm?.message}>
-          <Input
+          <PasswordInput
             id="pw-confirm"
-            type="password"
             autoComplete="new-password"
             aria-invalid={errors.newPasswordConfirm ? true : undefined}
             aria-describedby={described("pw-confirm", !!errors.newPasswordConfirm)}

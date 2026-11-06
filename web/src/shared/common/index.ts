@@ -7,6 +7,8 @@ export type { ButtonProps, ButtonVariant, IconButtonProps } from "./button";
 export { CONTROL_CLASS, TEXTAREA_CLASS } from "./control";
 export { ErrorMessage, Field, Hint, Input, Label, Textarea } from "./field";
 export type { FieldProps, InputProps, LabelProps, TextareaProps } from "./field";
+export { PasswordInput } from "./password-input";
+export type { PasswordInputProps } from "./password-input";
 export { Select } from "./select";
 export type { SelectChangeEvent, SelectProps } from "./select";
 export { Checkbox } from "./checkbox";
