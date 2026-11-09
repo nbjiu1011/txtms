@@ -2,8 +2,8 @@
 
 import { Dialog } from "radix-ui";
 import { useState } from "react";
-import { Button, Select, TEXTAREA_CLASS, CONTROL_CLASS } from "@/shared/common";
-import { Icon, toast } from "@/shared/ui";
+import { Button, IconButton, Select, TEXTAREA_CLASS, CONTROL_CLASS } from "@/shared/common";
+import { Icon } from "@/shared/ui";
 import { cn } from "@/shared/lib";
 import { AI_DRAFT_SAMPLE, splitVariables } from "../model/sample";
 
@@ -13,9 +13,8 @@ export interface AiDraftModalProps {
 }
 
 /**
- * AI 초안 생성 — preview of the planned screen (문구 유형, 참조 정보, 생성 결과) with sample text. It opens under a
- * 「해당 기능은 준비 중입니다」 notice; 닫기 removes the notice so the screen can be looked through, and 생성하기 only
- * shows a 생성되었습니다 toast. Escape and the scrim close the popup.
+ * AI 초안 생성 — preview of the planned screen (문구 유형, 참조 정보, 생성 결과) with sample text. 생성하기 shows a
+ * 「해당 기능은 준비 중입니다」 notice (닫기 removes it); X, Escape and the scrim close the popup.
  */
 // TODO(stub): AI draft generation is not built; 생성하기 does not generate anything and the results are a fixed sample.
 export function AiDraftModal({ open, onClose }: AiDraftModalProps) {
@@ -33,9 +32,9 @@ export function AiDraftModal({ open, onClose }: AiDraftModalProps) {
             className="relative flex h-[min(600px,90vh)] w-[min(880px,100%)] flex-col overflow-hidden rounded-lg bg-surface shadow-pop outline-none"
           >
             <Dialog.Title className="sr-only">AI 초안 생성</Dialog.Title>
-            <Dialog.Description className="sr-only">해당 기능은 준비 중입니다.</Dialog.Description>
-            {/* mounted only while open, so the notice is back each time the popup opens */}
-            <Body />
+            <Dialog.Description className="sr-only">준비 중인 기능의 미리보기입니다.</Dialog.Description>
+            {/* mounted only while open, so the inputs start from the sample each time */}
+            <Body onClose={onClose} />
           </Dialog.Content>
         </Dialog.Overlay>
       </Dialog.Portal>
@@ -43,8 +42,8 @@ export function AiDraftModal({ open, onClose }: AiDraftModalProps) {
   );
 }
 
-function Body() {
-  const [notice, setNotice] = useState(true);
+function Body({ onClose }: { onClose: () => void }) {
+  const [notice, setNotice] = useState(false);
   const [phraseType, setPhraseType] = useState("body");
   const [reference, setReference] = useState<string>(AI_DRAFT_SAMPLE.reference);
   return (
@@ -78,7 +77,12 @@ function Body() {
             />
           </section>
           <section className="flex min-h-0 flex-col gap-3 border-l border-line bg-sunk p-6">
-            <span className="text-[14px] font-semibold">생성 결과</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[14px] font-semibold">생성 결과</span>
+              <IconButton label="닫기" className="-my-1.5 -mr-2" onClick={onClose}>
+                <Icon name="x" />
+              </IconButton>
+            </div>
             <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1">
               {AI_DRAFT_SAMPLE.results.map((r) => (
                 <article key={r.title} className="rounded-md border border-line bg-surface p-4">
@@ -113,7 +117,7 @@ function Body() {
           >
             초기화
           </Button>
-          <Button variant="pri" onClick={() => toast("생성되었습니다")}>
+          <Button variant="pri" onClick={() => setNotice(true)}>
             생성하기
           </Button>
         </div>
