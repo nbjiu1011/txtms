@@ -14,24 +14,14 @@ function Harness() {
   );
 }
 
-test("생성하기 shows the 준비 중 notice, 닫기 removes it and X closes the popup", () => {
+test("the popup opens with the 준비 중 notice and 닫기 closes it", () => {
   render(<Harness />);
   fireEvent.click(screen.getByRole("button", { name: "AI 초안 생성" }));
-  expect(screen.getByRole("dialog", { name: "AI 초안 생성" }).textContent).not.toContain("해당 기능은 준비 중입니다.");
-
-  const reference = screen.getByLabelText<HTMLTextAreaElement>("참조 정보");
-  fireEvent.change(reference, { target: { value: "메모" } });
-  fireEvent.click(screen.getByRole("button", { name: "초기화" }));
-  expect(reference.value).toContain("이체 완료 안내");
-
-  fireEvent.click(screen.getByRole("button", { name: "생성하기" }));
-  expect(screen.getByRole("dialog").textContent).toContain("해당 기능은 준비 중입니다.");
-  // under the notice only its 닫기 is reachable
+  const dialog = screen.getByRole("dialog", { name: "AI 초안 생성" });
+  expect(dialog.textContent).toContain("해당 기능은 준비 중입니다.");
+  // the planned screen is shown but cannot be used: only 닫기 is a reachable button
   expect(screen.queryByRole("button", { name: "생성하기" })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "닫기" }));
-  expect(screen.getByRole("dialog").textContent).not.toContain("해당 기능은 준비 중입니다.");
 
-  // X (also labelled 닫기) closes the popup
   fireEvent.click(screen.getByRole("button", { name: "닫기" }));
   expect(screen.queryByRole("dialog")).toBeNull();
 });
