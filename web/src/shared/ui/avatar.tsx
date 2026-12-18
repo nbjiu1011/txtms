@@ -29,8 +29,8 @@ export function Avatar({ name, color, size = 26, className }: AvatarProps) {
     <span
       className={cn(
         AV_BASE,
-        "size-[var(--av-size,26px)] text-(--on-avatar) bg-[var(--av-bg,var(--avatar-fallback))]",
-        size < 24 ? "text-[10px]" : "text-[11px]",
+        "size-[var(--av-size,26px)] text-(--text-inverse) bg-[var(--av-bg,var(--avatar-fallback))]",
+        size < 24 ? "text-10" : "text-11",
         className,
       )}
       style={style}
@@ -53,11 +53,11 @@ export function AvatarStack({ people, max = 3, size = 22 }: AvatarStackProps) {
   const shown = people.slice(0, max);
   const rest = people.length - shown.length;
   return (
-    <span className="inline-flex items-center [&>span]:shadow-[0_0_0_2px_var(--surface)] [&>span+span]:-ml-[7px]">
+    <span className="inline-flex items-center [&>span]:shadow-[0_0_0_2px_var(--surface-default)] [&>span+span]:-ml-1.5">
       {shown.map((p, i) => (
         <Avatar key={`${p.name}-${i}`} name={p.name} color={p.color} size={size} />
       ))}
-      {rest > 0 ? <span className={cn(AV_BASE, "size-[22px] text-[10px] bg-sunk text-sub")}>+{rest}</span> : null}
+      {rest > 0 ? <span className={cn(AV_BASE, "size-[22px] text-10 bg-surface-muted text-fg-secondary")}>+{rest}</span> : null}
     </span>
   );
 }

@@ -1,8 +1,8 @@
 .faint {
-  color: var(--faint);
+  color: var(--text-placeholder);
 }
 .log {
-  font-size: 12px;
+  font-size: var(--font-size-12);
   line-height: 1.5;
   padding: 6px 0;
 }

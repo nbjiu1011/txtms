@@ -4,17 +4,17 @@ div.seg {
 }
 /* the 배정 관리 queues stack as full-width tables */
 .queue {
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 /* reference `.empty{padding:18px}` "없음" in queue panels */
 .none {
-  padding: 18px;
+  padding: 16px;
   text-align: center;
-  color: var(--sub);
+  color: var(--text-secondary);
 }
 .primary {
   font-weight: 600;
 }
 .faint {
-  color: var(--faint);
+  color: var(--text-placeholder);
 }

@@ -2,14 +2,16 @@ import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
 /**
- * Project token names (`globals.css` `@theme`). tailwind-merge only knows Tailwind's default scale names,
- * so `rounded-btn` / `shadow-pop` would otherwise not be treated as conflicting with `rounded-md` / `shadow-lift`.
+ * Project token names (`globals.css` `@theme`). tailwind-merge only knows Tailwind's default scale names:
+ * without these, `rounded-button` would not conflict with `rounded-card`, and `text-12` (a font size of the
+ * design guide) would be read as a color and wipe out `text-critical`.
  */
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      radius: ["sm", "btn", "md", "banner", "lg", "pill"],
-      shadow: ["pop", "lift"],
+      radius: ["0", "5", "10", "20", "button", "card", "pill"],
+      shadow: ["basic", "deep", "company"],
+      text: ["10", "11", "12", "13", "14", "15", "16", "17", "18", "20", "21", "24", "28", "32", "36", "40"],
     },
   },
 });

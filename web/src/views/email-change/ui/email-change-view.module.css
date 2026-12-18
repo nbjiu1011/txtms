@@ -1,18 +1,18 @@
 .title {
   margin: 0 0 4px;
-  font-size: 20px;
+  font-size: var(--font-size-20);
 }
 .lead {
-  margin: 0 0 18px;
-  color: var(--sub);
+  margin: 0 0 16px;
+  color: var(--text-secondary);
 }
 .address {
   display: block;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-default);
   font-weight: 600;
   word-break: break-all;
 }

@@ -4,12 +4,12 @@ import { DateRangePicker } from "./date-picker";
 
 /** Class names of controls inside a `FilterBar` (compact inputs, reset button offset). */
 export const filterClasses = {
-  /** Input / select inside a filter field (min-height 32, auto width). */
-  control: "min-h-8 w-auto px-2 py-[5px]",
+  /** Input / select inside a filter field (guide `dropdown/trigger` filter size: h40, 10px padding, auto width). */
+  control: "w-auto px-2.5",
   /** Ghost `초기화` button aligned with the controls' baseline. */
-  reset: "mb-[3px]",
+  reset: "",
   /** Checkbox label aligned with the controls. */
-  check: "mb-[7px]",
+  check: "mb-1",
   /** Row of controls under one label (e.g. two dates without a separator). */
   range: "flex items-center gap-2",
 };
@@ -26,7 +26,7 @@ export function FilterBar({ label, children, className }: FilterBarProps) {
   return (
     <div
       className={cn(
-        "mb-4 flex flex-wrap items-end gap-2 rounded-md border border-transparent bg-surface p-3.5 shadow-lift",
+        "mb-4 flex flex-wrap items-end gap-2.5 rounded-card border border-line-subtle bg-surface-default p-4",
         className,
       )}
       role="search"
@@ -37,7 +37,7 @@ export function FilterBar({ label, children, className }: FilterBarProps) {
   );
 }
 
-const FIELD = "flex flex-col gap-1 [&>label]:text-[12px] [&>label]:text-sub";
+const FIELD = "flex flex-col gap-1.5 [&>label]:text-14 [&>label]:font-semibold [&>label]:text-fg-default";
 
 export interface FilterFieldProps {
   label: string;

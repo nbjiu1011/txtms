@@ -1,23 +1,23 @@
 /* operator modals (reference `opsCustNew`, `seed*`, `datasetSeed`) */
 .small {
-  font-size: 12px;
+  font-size: var(--font-size-12);
   margin: 12px 0;
 }
 .smallMuted {
-  font-size: 12px;
-  color: var(--sub);
+  font-size: var(--font-size-12);
+  color: var(--text-secondary);
   margin: 12px 0;
 }
 .faint {
-  color: var(--faint);
+  color: var(--text-placeholder);
 }
 .smallFaint {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 .preview {
-  font-size: 12px;
-  color: var(--sub);
+  font-size: var(--font-size-12);
+  color: var(--text-secondary);
 }
 .grid2 {
   display: grid;
@@ -35,7 +35,7 @@
 .code {
   min-height: 140px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 .chkRow {
   margin-top: 2px;
@@ -43,11 +43,11 @@
 .link {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  font-size: 13px;
+  font-size: var(--font-size-13);
 }
 /* rule preview box (`.ro-box small`) */
 .roBox {
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 .roBox b {
   display: block;
@@ -57,7 +57,7 @@
   padding: 1px 0;
 }
 .muted {
-  color: var(--sub);
+  color: var(--text-secondary);
 }
 /* list editor (알림톡 templates) */
 .editorH {
@@ -67,13 +67,13 @@
   margin: 4px 0 8px;
 }
 .editorH h3 {
-  font-size: 14px;
+  font-size: var(--font-size-14);
   font-weight: 600;
   margin: 0;
 }
 .count {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 .add {
   margin-left: auto;
@@ -82,7 +82,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .tplRow {
   display: grid;
@@ -94,33 +94,33 @@
   margin: 0;
 }
 .emptyRows {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
   padding: 10px 12px;
-  border: 1px dashed var(--line);
-  border-radius: var(--r-md);
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-card);
 }
 /* dataset rules table inside the modal */
 .rulesWrap {
   max-height: 60vh;
   overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
 }
 .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
+  font-size: var(--font-size-12);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .desc {
-  font-size: 12px;
-  color: var(--sub);
+  font-size: var(--font-size-12);
+  color: var(--text-secondary);
   max-width: 320px;
 }
 .file {
   display: block;
-  font-size: 13px;
+  font-size: var(--font-size-13);
 }
 .detailsScroll {
   max-height: 220px;

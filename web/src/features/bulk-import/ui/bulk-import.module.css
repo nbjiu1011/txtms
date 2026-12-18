@@ -1,8 +1,8 @@
 /* `p.small.muted{margin-top:0}` */
 .intro {
   margin-top: 0;
-  font-size: 12px;
-  color: var(--sub);
+  font-size: var(--font-size-12);
+  color: var(--text-secondary);
 }
 /* `.row{margin-bottom:14px}` */
 .buttons {
@@ -13,18 +13,18 @@
   margin-bottom: 14px;
 }
 .summary {
-  font-size: 12px;
+  font-size: var(--font-size-12);
   margin-bottom: 8px;
 }
 .cell {
-  font-size: 12px;
+  font-size: var(--font-size-12);
   max-width: 220px;
 }
 .result {
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 .error {
-  color: var(--danger);
+  color: var(--critical-solid);
 }
 /* channel spec warning: a separate line in the wait tone, labelled "주의" (not color only) */
 .warning {

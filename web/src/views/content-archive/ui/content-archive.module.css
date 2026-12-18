@@ -10,13 +10,13 @@ div.qField {
 }
 .ver {
   font-weight: 400;
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 .preview {
   margin-top: 4px;
-  font-size: 12px;
-  color: var(--sub);
+  font-size: var(--font-size-12);
+  color: var(--text-secondary);
   white-space: pre-wrap;
   max-width: 720px;
 }
@@ -26,12 +26,12 @@ div.qField {
   list-style: none;
 }
 .histRow {
-  font-size: 12px;
+  font-size: var(--font-size-12);
   padding: 6px 0;
-  border-top: 1px dashed var(--line);
+  border-top: 1px dashed var(--border-subtle);
 }
 .faint {
-  color: var(--faint);
+  color: var(--text-placeholder);
 }
 /* 이력 n / 접기: a quiet disclosure, not a row action */
 .toggle {
@@ -39,11 +39,11 @@ div.qField {
   background: transparent;
   padding: 0;
   font: inherit;
-  color: var(--sub);
+  color: var(--text-secondary);
   text-decoration: underline;
   cursor: pointer;
 }
 .toggle:hover,
 .toggle:focus-visible {
-  color: var(--ink);
+  color: var(--text-default);
 }

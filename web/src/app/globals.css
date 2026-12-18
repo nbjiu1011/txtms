@@ -1,50 +1,108 @@
 /*
  * TX TMS design tokens + base layer.
- * Values are the final effective values of the reference prototype (base layer + "design layer v2").
- * Every color/radius/shadow/font used by the app is defined here exactly once.
- * Tailwind preflight is intentionally NOT imported: the reference relies on browser defaults
- * (heading margins, inline SVG, button chrome) and pixel parity is required.
+ *
+ * Source of truth: the TMS design guide (Figma "Ditoday LINK 디자인 가이드", DI mode). Names follow the
+ * guide's variables: `COLOR` (palette) → `SEMANTIC-COLOR` (meaning), `SCALE` (radius·spacing·border),
+ * `SEMANTIC-RADIUS`, `FONT`/`SEMANTIC-TYPOGRAPHY` and the named effect styles. Components and screens use
+ * the semantic tokens, never the palette directly.
+ *
+ * "App extensions" below are colors the guide has no token for (request status, content type, channel
+ * mockups, correction highlighter, avatars). They keep their own hues; neutrals around them come from the
+ * guide.
+ *
+ * Every color/radius/shadow/font used by the app is defined here exactly once. Tailwind preflight is not
+ * imported: the base layer below resets what the app relies on.
  */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
 :root {
-  /* surface / ink / line */
-  --bg: #f2f3f7;
-  --surface: #ffffff;
-  --sunk: #eef0f3;
-  --side: #fbfbfd;
-  --ink: #1b2433;
-  --sub: #5a6475;
-  --faint: #8c95a4;
-  --line: #e1e4ea;
-  --line2: #cbd0d8;
-  --focus: #2e62c9;
-  --indigo-soft: #eef1f9;
+  /* ── COLOR (palette) ─────────────────────────────────────────── */
+  --grey-000: #ffffff;
+  --grey-005: #f4f5f6;
+  --grey-010: #e6e8ea;
+  --grey-020: #cdd1d5;
+  --grey-030: #b1b8be;
+  --grey-040: #8a949e;
+  --grey-050: #6d7882;
+  --grey-060: #58616a;
+  --grey-070: #464c53;
+  --grey-080: #33363d;
+  --grey-090: #1e2124;
+  --grey-095: #111111;
+  --grey-100: #000000;
+  --pri-005: #f2f6ff;
+  --pri-010: #e0ebff;
+  --pri-020: #b3ccff;
+  --pri-030: #80a8ff;
+  --pri-040: #4d84ff;
+  --pri-050: #3366ff;
+  --pri-050-a40: rgb(51 102 255 / 0.4);
+  --pri-060: #2d5ae6;
+  --pri-070: #274fcc;
+  --pri-080: #1f3fa3;
+  --pri-090: #182f7a;
+  --pri-095: #012965;
+  --pri-095-a40: rgb(1 41 101 / 0.4);
+  --situation-error: #dc0000;
+  --situation-success: #04b014;
+  --situation-careful: #ffaa00;
+  --dimmed: rgb(0 0 0 / 0.7);
+  --overlay-white-05: rgb(255 255 255 / 0.05);
+  --overlay-white-10: rgb(255 255 255 / 0.1);
+  --overlay-white-85: rgb(255 255 255 / 0.85);
 
-  /* brand / navy */
-  --navy: #1f2b4d;
-  --navy-h: #2c3c66;
-  --brand: #ffd84d;
-  --brand-d: #e8be1f;
-  --mark: #ffe27a;
-  --mark-soft: #fff6cc;
-  --danger: #c0392b;
-  --danger-soft: #fbedeb;
+  /* ── SEMANTIC-COLOR (DI) ─────────────────────────────────────── */
+  --text-default: var(--grey-095);
+  --text-secondary: var(--grey-070);
+  --text-placeholder: var(--grey-050);
+  --text-disabled: var(--grey-030);
+  --text-inverse: var(--grey-000);
+  --text-brand: var(--pri-050);
+  --text-brand-strong: var(--pri-095);
+  --surface-default: var(--grey-000);
+  --surface-muted: var(--grey-005);
+  --surface-hover: var(--grey-010);
+  --surface-pressed: var(--grey-020);
+  --surface-placeholder: var(--grey-020);
+  --surface-inverse: var(--grey-095);
+  --surface-brand-subtle: var(--pri-010);
+  --surface-brand: var(--pri-050);
+  --surface-brand-strong: var(--pri-095);
+  --surface-dim: var(--dimmed);
+  --action: var(--pri-050);
+  --action-hover: var(--pri-060);
+  --action-pressed: var(--pri-070);
+  --border-subtle: var(--grey-010);
+  --border-muted: var(--grey-020);
+  --border-default: var(--grey-030);
+  --border-emphasis: var(--grey-050);
+  --border-strong: var(--grey-095);
+  --border-brand: var(--pri-050);
+  --border-focus: var(--pri-040);
+  --border-brand-alpha: var(--pri-050-a40);
+  --icon-default: var(--grey-095);
+  --icon-secondary: var(--grey-070);
+  --critical-solid: var(--situation-error);
+  --success: var(--situation-success);
+  --warning: var(--situation-careful);
 
-  /* request status tones */
-  --s-draft: #7d8594;
+  /* ── App extensions (no guide token) ─────────────────────────── */
+  /* tinted backgrounds of the feedback colors (error box, danger hover) */
+  --critical-subtle: color-mix(in srgb, var(--critical-solid) 7%, var(--surface-default));
+
+  /* request status tones (text + tinted chips) */
+  --s-draft: var(--grey-050);
   --s-wait: #a86a12;
-  --s-review: #2e62c9;
+  --s-review: var(--pri-060);
   --s-ask: #c2410c;
   --s-appr: #6a47b5;
   --s-done: #1b7f5a;
-
-  /* status tones on navy (pipeline) */
-  --s-draft-on-dark: #8e97aa;
+  /* status tones on the strong brand surface (pipeline) */
+  --s-draft-on-dark: var(--grey-030);
   --s-wait-on-dark: #e7a93c;
-  --s-review-on-dark: #6e9bff;
+  --s-review-on-dark: var(--pri-030);
   --s-ask-on-dark: #ff8a4c;
   --s-appr-on-dark: #b59cff;
 
@@ -52,32 +110,13 @@
   --ty-a: #b07a00;
   --ty-s: #0f7a6e;
   --ty-r: #6a47b5;
-  --ty-f: #4f5b6e;
+  --ty-f: var(--grey-060);
 
-  /* foreground on filled backgrounds */
-  --on-navy: #ffffff;
-  --on-navy-sub: rgb(255 255 255 / 0.6);
-  --on-navy-sub2: rgb(255 255 255 / 0.7);
-  --on-navy-track: rgb(255 255 255 / 0.08);
-  --on-navy-line: rgb(255 255 255 / 0.2);
-  --on-navy-deco: rgb(255 255 255 / 0.1);
-  --on-navy-deco2: rgb(255 255 255 / 0.25);
-  --on-danger: #ffffff;
-  --on-done: #ffffff;
-  --on-avatar: #ffffff;
-  --brand-ring-8: rgb(255 216 77 / 0.08);
-  --brand-ring-7: rgb(255 216 77 / 0.07);
+  /* correction highlighter */
+  --mark: #ffe27a;
+  --mark-soft: #fff6cc;
 
-  /* always-light card (login hero) */
-  --fixed-surface: #ffffff;
-  --fixed-ink: #1b2433;
-  --fixed-sub: #5a6475;
-  --fixed-faint: #8c95a4;
-  --fixed-line: #e1e4ea;
-  --fixed-danger: #c0392b;
-  --fixed-done: #1b7f5a;
-
-  /* channel preview mockups */
+  /* channel preview mockups (imitate the real KakaoTalk / SMS screens) */
   --mock-kakao-bg: #b9c6d6;
   --mock-sms-bg: #f2f3f5;
   --mock-ink: #1b2433;
@@ -90,11 +129,9 @@
   --mock-img-a: #e7eaef;
   --mock-img-b: #dfe3e9;
   --mock-img-ink: #6b7482;
-  --var-bg: #dde7fb;
-  --var-ink: #1e3f8a;
 
   /* avatar (per-user colors come from the API; this palette is for static illustrations) */
-  --avatar-fallback: #999999;
+  --avatar-fallback: var(--grey-040);
   --avatar-1: #3c6e71;
   --avatar-2: #8c5e3c;
   --avatar-3: #4b5d9a;
@@ -108,34 +145,67 @@
   --avatar-11: #45606b;
   --avatar-12: #8a5f7a;
 
-  /* overlay */
-  --scrim: rgb(15 22 35 / 0.36);
+  /* ── SCALE: radius · border ──────────────────────────────────── */
+  --radius-0: 0px;
+  --radius-5: 5px;
+  --radius-10: 10px;
+  --radius-20: 20px;
+  --radius-100: 100px;
+  --radius-9999: 9999px;
+  /* SEMANTIC-RADIUS (DI) */
+  --radius-button: var(--radius-5);
+  --radius-card: var(--radius-10);
+  --radius-pill: var(--radius-9999);
+  --radius-circle: var(--radius-9999);
+  --border-width-base: 1px;
 
-  /* radius */
-  --r-2: 2px;
-  --r-3: 3px;
-  --r-xs: 4px;
-  --r-sm: 5px;
-  --r-6: 6px;
-  --r-btn: 7px;
-  --r-md: 8px;
-  --r-9: 9px;
-  --r-banner: 10px;
-  --r-lg: 12px;
-  --r-hero: 14px;
-  --r-pill: 999px;
+  /* ── SCALE: spacing (the only gap/padding/margin values) ─────── */
+  --spacing-2: 2px;
+  --spacing-4: 4px;
+  --spacing-6: 6px;
+  --spacing-8: 8px;
+  --spacing-10: 10px;
+  --spacing-12: 12px;
+  --spacing-14: 14px;
+  --spacing-16: 16px;
+  --spacing-20: 20px;
+  --spacing-28: 28px;
+  --spacing-30: 30px;
+  --spacing-40: 40px;
+  --spacing-60: 60px;
 
-  /* shadow */
-  --pop: 0 8px 28px rgb(20 30 50 / 0.14), 0 1px 3px rgb(20 30 50 / 0.08);
-  --lift: 0 1px 2px rgb(22 32 58 / 0.05), 0 4px 14px rgb(22 32 58 / 0.05);
-  --shadow-btn-pri: 0 1px 0 rgb(0 0 0 / 0.1), inset 0 -2px 0 rgb(0 0 0 / 0.18);
-  --shadow-btn-ok: inset 0 -2px 0 rgb(0 0 0 / 0.15);
-  --shadow-hero: 0 20px 50px rgb(0 0 0 / 0.28);
+  /* ── Effect styles ───────────────────────────────────────────── */
+  --shadow-basic: 0 4px 10px rgb(0 0 0 / 0.15); /* 기본 그림자: cards, raised blocks */
+  --shadow-deep: 0 12px 16px rgb(17 17 17 / 0.1); /* 깊은 그림자: popovers, dialogs, drawers */
+  --shadow-company: 4px 4px 4px rgb(0 0 0 / 0.15); /* 컴퍼니_쉐도우 */
 
-  /* typography */
-  --font-sans: var(--font-noto-sans-kr), "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  /* ── FONT · SEMANTIC-TYPOGRAPHY (PC) ─────────────────────────── */
+  --font-sans: var(--font-pretendard), "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-size-10: 10px;
+  --font-size-11: 11px;
+  --font-size-12: 12px;
+  --font-size-13: 13px;
+  --font-size-14: 14px;
+  --font-size-15: 15px;
+  --font-size-16: 16px;
+  --font-size-17: 17px;
+  --font-size-18: 18px;
+  --font-size-20: 20px;
+  --font-size-21: 21px;
+  --font-size-24: 24px;
+  --font-size-28: 28px;
+  --font-size-32: 32px;
+  --font-size-36: 36px;
+  --font-size-40: 40px;
+  --font-size-48: 48px;
+  --font-size-50: 50px;
+  --font-size-56: 56px;
+  --font-size-80: 80px;
+  /* line heights: Body·Label 140 %, Display·Title·Caption "Auto" */
+  --leading-body: 1.4;
+  --leading-auto: 1.2;
 
-  /* layout */
+  /* ── layout ──────────────────────────────────────────────────── */
   --side-w: 232px;
   --side-w-mobile: 260px;
   --top-h: 56px;
@@ -149,24 +219,46 @@
 
 @theme inline {
   --color-*: initial;
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-sunk: var(--sunk);
-  --color-side: var(--side);
-  --color-ink: var(--ink);
-  --color-sub: var(--sub);
-  --color-faint: var(--faint);
-  --color-line: var(--line);
-  --color-line2: var(--line2);
-  --color-focus: var(--focus);
-  --color-indigo-soft: var(--indigo-soft);
-  --color-navy: var(--navy);
-  --color-navy-h: var(--navy-h);
-  --color-brand: var(--brand);
-  --color-mark: var(--mark);
-  --color-mark-soft: var(--mark-soft);
-  --color-danger: var(--danger);
-  --color-danger-soft: var(--danger-soft);
+  /* text */
+  --color-fg-default: var(--text-default);
+  --color-fg-secondary: var(--text-secondary);
+  --color-fg-placeholder: var(--text-placeholder);
+  --color-fg-disabled: var(--text-disabled);
+  --color-fg-inverse: var(--text-inverse);
+  --color-fg-brand: var(--text-brand);
+  --color-fg-brand-strong: var(--text-brand-strong);
+  /* surface */
+  --color-surface-default: var(--surface-default);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-pressed: var(--surface-pressed);
+  --color-surface-placeholder: var(--surface-placeholder);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-surface-brand-subtle: var(--surface-brand-subtle);
+  --color-surface-brand: var(--surface-brand);
+  --color-surface-brand-strong: var(--surface-brand-strong);
+  --color-surface-dim: var(--surface-dim);
+  /* action */
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-pressed: var(--action-pressed);
+  /* border */
+  --color-line-subtle: var(--border-subtle);
+  --color-line-muted: var(--border-muted);
+  --color-line-default: var(--border-default);
+  --color-line-emphasis: var(--border-emphasis);
+  --color-line-strong: var(--border-strong);
+  --color-line-brand: var(--border-brand);
+  --color-line-focus: var(--border-focus);
+  --color-line-brand-alpha: var(--border-brand-alpha);
+  /* icon · feedback */
+  --color-icon-default: var(--icon-default);
+  --color-icon-secondary: var(--icon-secondary);
+  --color-critical: var(--critical-solid);
+  --color-critical-subtle: var(--critical-subtle);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  /* app extensions */
   --color-s-draft: var(--s-draft);
   --color-s-wait: var(--s-wait);
   --color-s-review: var(--s-review);
@@ -177,21 +269,47 @@
   --color-ty-s: var(--ty-s);
   --color-ty-r: var(--ty-r);
   --color-ty-f: var(--ty-f);
+  --color-mark: var(--mark);
+  --color-mark-soft: var(--mark-soft);
+
   --radius-*: initial;
-  --radius-sm: var(--r-sm);
-  --radius-btn: var(--r-btn);
-  --radius-md: var(--r-md);
-  --radius-banner: var(--r-banner);
-  --radius-lg: var(--r-lg);
-  --radius-pill: var(--r-pill);
+  --radius-0: var(--radius-0);
+  --radius-5: var(--radius-5);
+  --radius-10: var(--radius-10);
+  --radius-20: var(--radius-20);
+  --radius-button: var(--radius-button);
+  --radius-card: var(--radius-card);
+  --radius-pill: var(--radius-pill);
+  --radius-full: var(--radius-circle);
+
   --shadow-*: initial;
-  --shadow-pop: var(--pop);
-  --shadow-lift: var(--lift);
+  --shadow-basic: var(--shadow-basic);
+  --shadow-deep: var(--shadow-deep);
+  --shadow-company: var(--shadow-company);
+
+  --text-*: initial;
+  --text-10: var(--font-size-10);
+  --text-11: var(--font-size-11);
+  --text-12: var(--font-size-12);
+  --text-13: var(--font-size-13);
+  --text-14: var(--font-size-14);
+  --text-15: var(--font-size-15);
+  --text-16: var(--font-size-16);
+  --text-17: var(--font-size-17);
+  --text-18: var(--font-size-18);
+  --text-20: var(--font-size-20);
+  --text-21: var(--font-size-21);
+  --text-24: var(--font-size-24);
+  --text-28: var(--font-size-28);
+  --text-32: var(--font-size-32);
+  --text-36: var(--font-size-36);
+  --text-40: var(--font-size-40);
+
   --font-sans: var(--font-sans);
   --breakpoint-*: initial;
 }
 
-/* desktop-first breakpoints of the reference (max-width, inclusive): upto-work: / upto-nav: */
+/* desktop-first breakpoints (max-width, inclusive): upto-work: / upto-nav: */
 @custom-variant upto-work (@media (max-width: 1180px));
 @custom-variant upto-nav (@media (max-width: 860px));
 
@@ -205,15 +323,16 @@
     height: 100%;
     scroll-padding-top: env(safe-area-inset-top, 0px);
   }
+  /* PC/Body/KR (Pretendard Regular 14 / 20, -2.5 %) */
   body {
     margin: 0;
     height: 100%;
-    background: var(--bg);
-    color: var(--ink);
-    font: 400 14px/1.55 var(--font-sans);
+    background: var(--surface-muted);
+    color: var(--text-default);
+    font: 400 var(--font-size-14) / 20px var(--font-sans);
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.025em;
   }
   button,
   input,
@@ -221,12 +340,89 @@
   textarea {
     font: inherit;
     color: inherit;
+    letter-spacing: inherit;
+  }
+  /* native selects (sidebar context, inline pickers) share the guide field box of the shared controls */
+  select {
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-0);
+    background-color: var(--surface-muted);
+    font-size: var(--font-size-15);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  select:hover {
+    border-color: var(--border-emphasis);
+  }
+  select:focus {
+    border-color: var(--border-strong);
+    outline: none;
+  }
+  ::placeholder {
+    color: var(--text-placeholder);
+    opacity: 1;
   }
   a {
     color: inherit;
   }
+  /*
+   * Native checkboxes and radios look like the guide's `input/checkbox` and `input/radio-outline`
+   * (22px, muted fill, inverse when selected), so lists that use plain inputs match the shared Checkbox.
+   */
+  input[type="checkbox"],
+  input[type="radio"] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    border: 1px solid var(--border-default);
+    background: var(--surface-muted);
+    cursor: pointer;
+    vertical-align: middle;
+  }
+  input[type="radio"] {
+    border-radius: var(--radius-circle);
+  }
+  input[type="checkbox"]:checked {
+    border-color: var(--surface-inverse);
+    background: var(--surface-inverse);
+  }
+  input[type="checkbox"]:checked::before {
+    content: "";
+    width: 11px;
+    height: 8px;
+    background: var(--text-inverse);
+    clip-path: polygon(0 52%, 14% 38%, 38% 62%, 86% 0, 100% 14%, 38% 90%);
+  }
+  input[type="radio"]:checked {
+    border-color: var(--border-strong);
+  }
+  input[type="radio"]:checked::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-circle);
+    background: var(--surface-inverse);
+  }
+  input[type="checkbox"]:disabled,
+  input[type="radio"]:disabled {
+    border-color: var(--border-subtle);
+    cursor: not-allowed;
+  }
+  input[type="checkbox"]:disabled:checked {
+    border-color: var(--border-default);
+    background: var(--border-default);
+  }
+  input[type="radio"]:disabled:checked::before {
+    background: var(--border-default);
+  }
   :focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--border-focus);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -240,13 +436,13 @@
 /* text helpers shared by every screen */
 @layer components {
   .muted {
-    color: var(--sub);
+    color: var(--text-secondary);
   }
   .faint {
-    color: var(--faint);
+    color: var(--text-placeholder);
   }
   .small {
-    font-size: 12px;
+    font-size: var(--font-size-12);
   }
   .sr-only {
     position: absolute;

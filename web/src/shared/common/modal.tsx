@@ -94,7 +94,7 @@ export function Modal({
     >
       <Dialog.Portal>
         {/* At most 90vh tall: the header and footer stay, the body scrolls (QA_005). A pointer down on the scrim closes it. */}
-        <Dialog.Overlay className="fixed inset-0 z-50 grid place-items-center bg-(--scrim) p-5">
+        <Dialog.Overlay className="fixed inset-0 z-50 grid place-items-center bg-(--surface-dim) p-5">
           <Dialog.Content
             ref={contentRef}
             aria-modal="true"
@@ -113,25 +113,25 @@ export function Modal({
               if (opener && document.contains(opener)) opener.focus();
             }}
             className={cn(
-              "flex max-h-[90vh] w-[min(560px,100%)] flex-col rounded-lg bg-surface shadow-pop outline-none",
+              "flex max-h-[90vh] w-[min(560px,100%)] flex-col rounded-card bg-surface-default shadow-deep outline-none",
               size === "lg" && "w-[min(900px,100%)]",
             )}
           >
-            <div className="flex shrink-0 items-start gap-2.5 px-[22px] pt-[18px] pb-1.5">
+            <div className="flex shrink-0 items-start gap-2.5 px-5 pt-5 pb-1.5">
               <div className="flex-1">
-                <Dialog.Title className="m-0 flex-1 text-[18px] font-semibold">{title}</Dialog.Title>
+                <Dialog.Title className="m-0 flex-1 text-18 font-semibold">{title}</Dialog.Title>
                 {description ? (
-                  <Dialog.Description className="mt-1 mb-0 text-[13px] text-sub">{description}</Dialog.Description>
+                  <Dialog.Description className="mt-1 mb-0 text-14 text-fg-secondary">{description}</Dialog.Description>
                 ) : null}
               </div>
               <IconButton ref={closeRef} label="닫기" onClick={onClose}>
                 <Icon name="x" />
               </IconButton>
             </div>
-            <div className="min-h-0 flex-1 overflow-auto overscroll-contain px-[22px] py-3.5" data-modal-body="">
+            <div className="min-h-0 flex-1 overflow-auto overscroll-contain px-5 py-3.5" data-modal-body="">
               {children}
             </div>
-            <div className="flex shrink-0 justify-end gap-2 border-t border-line px-[22px] pt-3.5 pb-[18px]">
+            <div className="flex shrink-0 justify-end gap-2 border-t border-line-subtle px-5 pt-4 pb-5">
               {foot}
               <span className="flex-1" />
               <Button variant="ghost" onClick={onClose}>

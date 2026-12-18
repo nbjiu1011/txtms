@@ -6,28 +6,43 @@ import { cn } from "@/shared/lib";
 
 export type ButtonVariant = "default" | "pri" | "ok" | "warn" | "ghost";
 
+/**
+ * Design guide `button`: radius/button, 20px icons with a 10px gap, Label SemiBold text.
+ * Disabled is the guide's muted look (gray fill, subtle border, disabled text) for every color.
+ */
 const BASE =
-  "inline-flex items-center gap-1.5 h-[34px] px-3.5 py-0 rounded-btn border border-line2 bg-surface " +
-  "cursor-pointer font-medium text-[13px] whitespace-nowrap no-underline hover:border-sub " +
-  "[&_svg]:size-[15px] disabled:opacity-45 disabled:cursor-not-allowed " +
-  "aria-disabled:opacity-45 aria-disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center gap-2.5 rounded-button border font-semibold whitespace-nowrap " +
+  "no-underline cursor-pointer [&_svg]:size-5 [&_svg]:flex-none " +
+  "focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--border-focus)] " +
+  "disabled:cursor-not-allowed disabled:border-line-subtle disabled:bg-surface-muted disabled:text-fg-disabled " +
+  "aria-disabled:cursor-not-allowed aria-disabled:border-line-subtle aria-disabled:bg-surface-muted aria-disabled:text-fg-disabled";
 
-/** The hover border of the base rule must not repaint filled/tinted variants. */
+/** Primary = brand fill, System = gray fill (the guide's two colors). */
+const PRIMARY =
+  "border-action bg-action text-fg-inverse hover:border-action-hover hover:bg-action-hover " +
+  "active:border-action-pressed active:bg-action-pressed";
+const SYSTEM =
+  "border-line-subtle bg-surface-muted text-fg-default hover:border-line-muted hover:bg-surface-hover " +
+  "active:border-line-default active:bg-surface-pressed";
+
 const VARIANT: Record<ButtonVariant, string> = {
-  default: "",
-  pri: "bg-navy border-navy hover:border-navy text-surface shadow-(--shadow-btn-pri) hover:bg-navy-h",
-  ok: "bg-s-done border-s-done hover:border-s-done text-(--on-done) shadow-(--shadow-btn-ok)",
-  warn:
-    "text-danger border-[color-mix(in_srgb,var(--danger)_40%,var(--line))] " +
-    "hover:border-[color-mix(in_srgb,var(--danger)_40%,var(--line))]",
-  ghost: "border-transparent hover:border-transparent bg-transparent text-sub hover:bg-sunk hover:text-ink",
+  default: SYSTEM,
+  pri: PRIMARY,
+  /** Final positive step (complete, approve): primary look. */
+  ok: PRIMARY,
+  /** Destructive: System with critical text. */
+  warn: SYSTEM + " text-critical",
+  ghost:
+    "border-transparent bg-transparent text-fg-secondary hover:bg-surface-hover hover:text-fg-default " +
+    "active:bg-surface-pressed",
 };
 
-const SMALL = "h-7 px-2.5 text-[12px]";
+/** button/40 (Label/L) and button/36 (Label/M). */
+const SIZE = { md: "h-10 px-4 text-16", sm: "h-9 px-3 text-15" } as const;
 
 /** Class names for non-button elements that must look like a button (e.g. a file `<label>`). */
 export function buttonClassName(variant: ButtonVariant = "default", size: "md" | "sm" = "md"): string {
-  return cn(BASE, VARIANT[variant], size === "sm" && SMALL);
+  return cn(BASE, VARIANT[variant], SIZE[size]);
 }
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -38,7 +53,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   ref?: Ref<HTMLButtonElement>;
 }
 
-/** `.btn` — h34 (sm h28), radius 7. Variants: pri (navy), ok (done), warn (danger text), ghost. */
+/** Guide `button`: h40 (sm h36). Variants: pri (Primary), default (System), ok, warn (destructive), ghost. */
 export function Button({
   variant = "default",
   size = "md",
@@ -84,7 +99,7 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   ref?: Ref<HTMLButtonElement>;
 }
 
-/** `.iconbtn` — 34×34 ghost icon button with optional count badge. */
+/** 36×36 ghost icon button (20px icon) with optional count badge. */
 export function IconButton({ label, children, badge, className, type = "button", ref, ...rest }: IconButtonProps) {
   return (
     <button
@@ -92,8 +107,8 @@ export function IconButton({ label, children, badge, className, type = "button",
       type={type}
       aria-label={label}
       className={cn(
-        "relative grid size-[34px] place-items-center rounded-sm border border-transparent bg-transparent p-0",
-        "cursor-pointer text-sub hover:bg-sunk hover:text-ink [&_svg]:size-[18px]",
+        "relative grid size-9 place-items-center rounded-button border border-transparent bg-transparent p-0",
+        "cursor-pointer text-icon-secondary hover:bg-surface-hover hover:text-icon-default active:bg-surface-pressed [&_svg]:size-5",
         className,
       )}
       {...rest}
@@ -104,7 +119,7 @@ export function IconButton({ label, children, badge, className, type = "button",
         <span
           className={cn(
             "pointer-events-none absolute top-px left-[18px] grid h-[18px] min-w-[18px] place-items-center rounded-full px-1",
-            "border-2 border-surface bg-danger text-[10px] leading-none font-semibold tabular-nums text-(--on-danger)",
+            "border-2 border-surface-default bg-critical text-10 leading-none font-semibold tabular-nums text-(--text-inverse)",
           )}
           aria-hidden="true"
         >

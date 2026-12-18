@@ -2,7 +2,7 @@
 .infoGrid {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 24px;
+  gap: 20px;
   align-items: start;
 }
 .grid2 {
@@ -14,8 +14,8 @@
   min-height: 80px;
 }
 .faintSmall {
-  color: var(--faint);
-  font-size: 12px;
+  color: var(--text-placeholder);
+  font-size: var(--font-size-12);
 }
 .link {
   color: inherit;
@@ -32,7 +32,7 @@
 }
 .hist {
   position: relative;
-  padding-left: 22px;
+  padding-left: 20px;
   max-width: 760px;
 }
 .hist::before {
@@ -42,7 +42,7 @@
   top: 4px;
   bottom: 4px;
   width: 1px;
-  background: var(--line2);
+  background: var(--border-muted);
 }
 .hi {
   position: relative;
@@ -55,58 +55,58 @@
   top: 6px;
   width: 9px;
   height: 9px;
-  border-radius: 50%;
-  background: var(--surface);
-  border: 2px solid var(--sub);
+  border-radius: var(--radius-circle);
+  background: var(--surface-default);
+  border: 2px solid var(--text-secondary);
 }
 .hi.c::before {
   border-color: var(--s-review);
-  border-radius: 2px;
+  border-radius: var(--radius-5);
 }
 .hl {
-  font-size: 13px;
+  font-size: var(--font-size-13);
 }
 .hl b {
   font-weight: 600;
 }
 .hm {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
   margin-top: 1px;
 }
 .hd {
-  font-size: 13px;
-  color: var(--sub);
-  margin-top: 5px;
+  font-size: var(--font-size-13);
+  color: var(--text-secondary);
+  margin-top: 4px;
   padding: 8px 10px;
-  background: var(--sunk);
-  border-radius: var(--r-sm);
+  background: var(--surface-muted);
+  border-radius: var(--radius-button);
   white-space: pre-wrap;
 }
 .rd {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 6px 0 18px -22px;
-  font-size: 12px;
+  margin: 6px 0 16px -20px;
+  font-size: var(--font-size-12);
   font-weight: 600;
-  color: var(--ink);
+  color: var(--text-default);
 }
 .rd::before,
 .rd::after {
   content: "";
   height: 1.5px;
-  background: var(--ink);
+  background: var(--text-default);
   flex: 1;
 }
 .rd::before {
   max-width: 14px;
 }
 .muted {
-  color: var(--sub);
+  color: var(--text-secondary);
 }
 
 /* result tab */
@@ -114,7 +114,7 @@ div.resultHead {
   margin-bottom: 14px;
 }
 div.resultHead h1 {
-  font-size: 18px;
+  font-size: var(--font-size-18);
 }
 .body {
   max-width: 520px;
@@ -137,14 +137,14 @@ div.resultHead h1 {
   color: var(--s-wait);
 }
 .cmp .cmpBox {
-  font-size: 12px;
+  font-size: var(--font-size-12);
   white-space: pre-wrap;
 }
 .cmp .cmpBox.on {
   border-color: var(--s-wait);
 }
 .small {
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 /* the info columns stay side by side at every width (the reference sets them inline) */
@@ -163,20 +163,20 @@ div.resultHead h1 {
   margin-bottom: 12px;
 }
 .modalNote {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 /* reference `p.small.muted` */
 .modalNoteMuted {
-  font-size: 12px;
-  color: var(--sub);
+  font-size: var(--font-size-12);
+  color: var(--text-secondary);
 }
 /* demo-only scan control (`.panel{margin:16px}` at the end of the request view) */
 .demoPanel {
   margin: 16px 0 0;
 }
 .demoNote {
-  font-size: 12px;
+  font-size: var(--font-size-12);
   margin: 6px 0;
 }
 .demoSelect {

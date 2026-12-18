@@ -104,10 +104,10 @@ describe("ProfileView", () => {
 
     // 시연 데이터 초기화 is destructive: warn trigger, then a question with a warn 초기화
     const reset = screen.getByRole("button", { name: "시연 데이터 초기화" });
-    expect(reset.className).toContain("text-danger");
+    expect(reset.className).toContain("text-critical");
     fireEvent.click(reset);
     const d = screen.getByRole("dialog", { name: "샘플 고객사의 시연 데이터를 초기화할까요?" });
-    expect(within(d).getByRole("button", { name: "초기화" }).className).toContain("text-danger");
+    expect(within(d).getByRole("button", { name: "초기화" }).className).toContain("text-critical");
   });
 });
 

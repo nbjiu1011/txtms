@@ -26,10 +26,10 @@ import { CONTROL_CLASS } from "./control";
 const TRIGGER_CLASS = cn(
   CONTROL_CLASS,
   "flex cursor-pointer items-center justify-between gap-2 whitespace-nowrap tabular-nums",
-  "data-[empty=true]:text-faint",
+  "data-[empty=true]:text-fg-placeholder",
 );
 
-const POPOVER_CLASS = "z-70 rounded-lg border border-line bg-surface p-3 shadow-pop outline-none";
+const POPOVER_CLASS = "z-70 rounded-card border border-line-subtle bg-surface-default p-3 shadow-deep outline-none";
 
 /* ---------- single date ---------- */
 
@@ -89,7 +89,7 @@ export function DatePicker({
         aria-haspopup="dialog"
         data-value={value}
         data-empty={!value || undefined}
-        className={cn(TRIGGER_CLASS, readOnly && "cursor-default bg-sunk text-sub", className)}
+        className={cn(TRIGGER_CLASS, readOnly && "cursor-default bg-surface-muted text-fg-secondary", className)}
         {...aria}
       >
         <span>{value ? dayLabel(value) : placeholder}</span>
@@ -107,7 +107,7 @@ export function DatePicker({
               setOpen(false);
             }}
           />
-          <div className="mt-2 flex justify-between gap-2 border-t border-line pt-2">
+          <div className="mt-2 flex justify-between gap-2 border-t border-line-subtle pt-2">
             {required ? (
               <span />
             ) : (
@@ -204,7 +204,7 @@ export function DateRangePicker({
       <Popover.Portal>
         <Popover.Content align="start" sideOffset={4} collisionPadding={8} aria-label="기간 선택" className={POPOVER_CLASS}>
           <div className="flex gap-3">
-            <div className="flex w-[92px] flex-col gap-0.5 border-r border-line pr-3" role="group" aria-label="빠른 선택">
+            <div className="flex w-[92px] flex-col gap-0.5 border-r border-line-subtle pr-3" role="group" aria-label="빠른 선택">
               {RANGE_PRESETS.map((p) => {
                 const r = p.range();
                 const on = r.from === from && r.to === to;
@@ -219,7 +219,7 @@ export function DateRangePicker({
               </PresetButton>
             </div>
             <div>
-              <p className="mb-1 text-[12px] text-sub" aria-live="polite">
+              <p className="mb-1 text-12 text-fg-secondary" aria-live="polite">
                 {anchor ? "종료일을 고르세요" : "시작일을 고르세요"}
               </p>
               <MonthView
@@ -292,7 +292,7 @@ function MonthView({ initial, min, max, isSelected, inRange, onHover, onPick }: 
         <NavButton label="이전 달" onClick={() => setCursor(addMonths(cursor, -1))}>
           <path d="M15 6l-6 6 6 6" />
         </NavButton>
-        <span className="text-[14px] font-semibold" aria-live="polite">
+        <span className="text-14 font-semibold" aria-live="polite">
           {cursor.year}년 {cursor.month}월
         </span>
         <NavButton label="다음 달" onClick={() => setCursor(addMonths(cursor, 1))}>
@@ -304,8 +304,8 @@ function MonthView({ initial, min, max, isSelected, inRange, onHover, onPick }: 
           <span
             key={w}
             className={cn(
-              "flex h-7 items-center justify-center text-[11px]",
-              i === 0 ? "text-danger" : i === 6 ? "text-s-review" : "text-faint",
+              "flex h-7 items-center justify-center text-12",
+              i === 0 ? "text-critical" : i === 6 ? "text-s-review" : "text-fg-placeholder",
             )}
           >
             {w}
@@ -335,10 +335,10 @@ function MonthView({ initial, min, max, isSelected, inRange, onHover, onPick }: 
               onMouseEnter={() => onHover?.(cell)}
               onFocus={() => onHover?.(cell)}
               className={cn(
-                "flex h-9 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-[13px] tabular-nums",
-                cell.inMonth ? "text-ink" : "text-faint",
-                between && "rounded-none bg-indigo-soft",
-                selected ? "bg-navy font-semibold text-(--on-navy)" : "hover:bg-sunk",
+                "flex h-9 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-14 font-medium tabular-nums",
+                cell.inMonth ? "text-fg-default" : "text-fg-placeholder",
+                between && "rounded-none bg-surface-brand-subtle",
+                selected ? "bg-surface-inverse font-semibold text-fg-inverse" : "hover:bg-surface-hover",
                 isToday && !selected && "font-semibold text-s-review underline underline-offset-4",
                 !allowed && "cursor-not-allowed opacity-35 hover:bg-transparent",
               )}
@@ -364,7 +364,7 @@ function NavButton({ label, onClick, children }: { label: string; onClick: () =>
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="grid size-8 cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 text-sub hover:bg-sunk hover:text-ink"
+      className="grid size-8 cursor-pointer place-items-center rounded-button border-0 bg-transparent p-0 text-icon-secondary hover:bg-surface-hover hover:text-icon-default"
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         {children}
@@ -378,7 +378,7 @@ function TextAction({ onClick, children }: { onClick: () => void; children: Reac
     <button
       type="button"
       onClick={onClick}
-      className="cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-[12px] text-sub hover:bg-sunk hover:text-ink"
+      className="cursor-pointer rounded-button border-0 bg-transparent px-2 py-1 text-13 text-fg-secondary hover:bg-surface-hover hover:text-fg-default"
     >
       {children}
     </button>
@@ -392,8 +392,8 @@ function PresetButton({ on, onClick, children }: { on: boolean; onClick: () => v
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "cursor-pointer rounded-md border-0 bg-transparent px-2 py-1.5 text-left text-[13px] text-sub hover:bg-sunk hover:text-ink",
-        on && "bg-indigo-soft font-semibold text-ink",
+        "cursor-pointer rounded-button border-0 bg-transparent px-2.5 py-1.5 text-left text-14 text-fg-secondary hover:bg-surface-hover hover:text-fg-default",
+        on && "bg-surface-inverse font-semibold text-fg-inverse hover:bg-surface-inverse hover:text-fg-inverse",
       )}
     >
       {children}
@@ -403,7 +403,7 @@ function PresetButton({ on, onClick, children }: { on: boolean; onClick: () => v
 
 function CalendarIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="shrink-0 text-sub">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="shrink-0 text-icon-secondary">
       <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
       <path d="M3.5 10h17M8 3v4M16 3v4" />
     </svg>

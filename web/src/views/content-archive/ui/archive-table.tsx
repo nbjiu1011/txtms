@@ -77,7 +77,7 @@ export function ArchiveTable(props: ArchiveTableProps) {
       id: "request",
       name: "요청 ID",
       width: "128px",
-      cell: (l) => <span className="whitespace-nowrap text-sub">{l.latest.requestId}</span>,
+      cell: (l) => <span className="whitespace-nowrap text-fg-secondary">{l.latest.requestId}</span>,
     },
     { id: "type", name: "유형", width: "96px", cell: (l) => <ContentTypeChip type={l.latest.type} showLabel /> },
     { id: "status", name: "상태", width: "104px", cell: (l) => <RequestStatusChip status={l.latest.status} /> },

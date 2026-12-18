@@ -1,7 +1,7 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 20px;
 }
 
 .roles,
@@ -21,19 +21,19 @@
   gap: 8px;
   padding: 0;
   margin-bottom: 12px;
-  font-size: 14px;
+  font-size: var(--font-size-14);
   font-weight: 600;
-  color: var(--ink);
+  color: var(--text-default);
 }
 .step {
   display: inline-grid;
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
-  background: var(--navy);
-  color: var(--on-navy);
-  font-size: 12px;
+  border-radius: var(--radius-circle);
+  background: var(--action);
+  color: var(--text-inverse);
+  font-size: var(--font-size-12);
   font-weight: 600;
 }
 
@@ -44,31 +44,31 @@
   gap: 10px;
 }
 .roleCard {
-  --c: var(--sub);
+  --c: var(--text-secondary);
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 14px 14px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--border-subtle);
   border-left: 3px solid var(--c);
-  border-radius: var(--r-md);
-  background: var(--surface);
+  border-radius: var(--radius-card);
+  background: var(--surface-default);
   cursor: pointer;
   transition:
     border-color 0.12s,
     box-shadow 0.12s;
 }
 .roleCard:hover {
-  box-shadow: var(--lift);
+  box-shadow: var(--shadow-basic);
 }
 .roleCard.on {
   border-color: var(--c);
-  background: color-mix(in srgb, var(--c) 6%, var(--surface));
+  background: color-mix(in srgb, var(--c) 6%, var(--surface-default));
   box-shadow: 0 0 0 1px var(--c);
 }
 .roleCard:has(.radio:focus-visible) {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
 .radio {
@@ -78,24 +78,24 @@
 }
 .roleName {
   font-weight: 600;
-  color: var(--ink);
+  color: var(--text-default);
 }
 .roleCard.on .roleName::after {
   content: "선택됨";
   margin-left: 8px;
-  font-size: 11px;
+  font-size: var(--font-size-11);
   font-weight: 600;
   color: var(--c);
 }
 .roleSummary {
-  font-size: 12.5px;
+  font-size: var(--font-size-13);
   line-height: 1.5;
-  color: var(--sub);
+  color: var(--text-secondary);
 }
 .roleScope {
   margin-top: auto;
-  font-size: 11px;
-  color: var(--faint);
+  font-size: var(--font-size-11);
+  color: var(--text-placeholder);
 }
 .roleCard[data-role="REQUESTER"] {
   --c: var(--ty-s);
@@ -110,10 +110,10 @@
   --c: var(--s-appr);
 }
 .roleCard[data-role="CUSTOMER_ADMIN"] {
-  --c: var(--navy);
+  --c: var(--action);
 }
 .roleCard[data-role="OPERATOR"] {
-  --c: var(--ink);
+  --c: var(--text-default);
 }
 
 .row {
@@ -125,15 +125,15 @@
 .note {
   margin: 0;
   padding: 10px 12px;
-  border-radius: var(--r-md);
-  background: var(--mark-soft);
-  font-size: 12.5px;
-  color: var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--surface-brand-subtle);
+  font-size: var(--font-size-13);
+  color: var(--text-default);
 }
 .error {
   margin: 0;
-  font-size: 12px;
-  color: var(--danger);
+  font-size: var(--font-size-12);
+  color: var(--critical-solid);
 }
 
 .actions {
@@ -144,8 +144,8 @@
   padding-top: 4px;
 }
 .disclaimer {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 
 @media (max-width: 860px) {

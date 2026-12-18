@@ -36,7 +36,7 @@ export function ApprovalView({ context, openTab }: WorkViewProps) {
   const done = processed.data?.content ?? [];
 
   const queueColumns: DataTableColumn<ApprovalQueueRow>[] = [
-    { id: "id", name: "요청 ID", width: "128px", cell: (r) => <span className="whitespace-nowrap text-sub">{r.id}</span> },
+    { id: "id", name: "요청 ID", width: "128px", cell: (r) => <span className="whitespace-nowrap text-fg-secondary">{r.id}</span> },
     {
       id: "title",
       name: "제목",
@@ -63,7 +63,7 @@ export function ApprovalView({ context, openTab }: WorkViewProps) {
     },
   ];
   const doneColumns: DataTableColumn<RequestSummary>[] = [
-    { id: "id", name: "요청 ID", width: "128px", cell: (r) => <span className="whitespace-nowrap text-sub">{r.id}</span> },
+    { id: "id", name: "요청 ID", width: "128px", cell: (r) => <span className="whitespace-nowrap text-fg-secondary">{r.id}</span> },
     {
       id: "title",
       name: "제목",

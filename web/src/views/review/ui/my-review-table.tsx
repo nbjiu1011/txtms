@@ -30,7 +30,7 @@ export function MyReviewTable({ projectId, meId, filter, users, onOpen }: MyRevi
   const rows = (list.data?.content ?? []).map((r) => toMyReviewRow(r, meId));
 
   const columns: DataTableColumn<MyReviewRow>[] = [
-    { id: "id", name: "요청 ID", width: "128px", cell: (r) => <span className="whitespace-nowrap text-sub">{r.id}</span> },
+    { id: "id", name: "요청 ID", width: "128px", cell: (r) => <span className="whitespace-nowrap text-fg-secondary">{r.id}</span> },
     {
       id: "title",
       name: "제목",

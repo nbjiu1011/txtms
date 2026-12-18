@@ -19,7 +19,7 @@ export interface RequestTableProps {
 /** Request list: a row click (or the title, by keyboard) opens the request. */
 export function RequestTable({ rows, users, onOpen, page, onPage, loading, empty }: RequestTableProps) {
   const columns: DataTableColumn<RequestSummary>[] = [
-    { id: "id", name: "요청 ID", width: "128px", cell: (r) => <span className="whitespace-nowrap text-sub">{r.id}</span> },
+    { id: "id", name: "요청 ID", width: "128px", cell: (r) => <span className="whitespace-nowrap text-fg-secondary">{r.id}</span> },
     {
       id: "title",
       name: "제목",

@@ -38,7 +38,7 @@ export function reviewersColumn<T extends Pick<RequestSummary, "primaryReviewerI
     name: "주담당 / 배정 검수자",
     width: "160px",
     cell: (r) => {
-      if (r.primaryReviewerId === null) return <span className="text-faint">미배정</span>;
+      if (r.primaryReviewerId === null) return <span className="text-fg-placeholder">미배정</span>;
       const assigned = [r.primaryReviewerId, ...r.reviewerIds.filter((id) => id !== r.primaryReviewerId)];
       return (
         <span className="flex items-center gap-2">

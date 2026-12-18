@@ -39,17 +39,17 @@ export function Drawer({ open, title, onClose, children }: DrawerProps) {
             const opener = openerRef.current;
             if (opener && document.contains(opener)) opener.focus();
           }}
-          className="fixed top-0 right-0 bottom-0 z-45 flex w-[min(420px,100%)] flex-col border-l border-line bg-surface pt-[env(safe-area-inset-top,0px)] shadow-pop outline-none"
+          className="fixed top-0 right-0 bottom-0 z-45 flex w-[min(420px,100%)] flex-col border-l border-line-subtle bg-surface-default pt-[env(safe-area-inset-top,0px)] shadow-deep outline-none"
         >
-          <div className="flex items-center gap-2 border-b border-line px-[18px] py-4">
+          <div className="flex items-center gap-2 border-b border-line-subtle px-5 py-4">
             <Dialog.Title asChild>
-              <h3 className="m-0 flex-1 text-[16px]">{title}</h3>
+              <h3 className="m-0 flex-1 text-18 font-semibold">{title}</h3>
             </Dialog.Title>
             <IconButton label="닫기" onClick={onClose}>
               <Icon name="x" />
             </IconButton>
           </div>
-          <div className="flex-1 overflow-auto p-[18px]">{children}</div>
+          <div className="flex-1 overflow-auto p-5">{children}</div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

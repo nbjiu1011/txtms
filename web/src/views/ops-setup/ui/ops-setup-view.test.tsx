@@ -138,7 +138,7 @@ describe("초기 설정·시드", () => {
     expect(within(panel).getByRole("button", { name: "샘플 요청 생성" })).toBeTruthy();
     // destructive: warn trigger, confirmed by a question naming the customer
     const clear = within(panel).getByRole("button", { name: "샘플만 초기화" });
-    expect(clear.className).toContain("text-danger");
+    expect(clear.className).toContain("text-critical");
     expect(within(panel).getByText("샘플 데이터 1건")).toBeTruthy();
     expect(within(panel).getByText("실제 운영 데이터 57건")).toBeTruthy();
     const row = within(panel).getByRole("row", { name: /REQ-2610-130/ });
@@ -146,7 +146,7 @@ describe("초기 설정·시드", () => {
     fireEvent.click(clear);
     const d = screen.getByRole("dialog", { name: "한빛카드의 샘플 데이터만 초기화할까요?" });
     expect(within(d).getByText("샘플 요청 1건")).toBeTruthy();
-    expect(within(d).getByRole("button", { name: "샘플 초기화" }).className).toContain("text-danger");
+    expect(within(d).getByRole("button", { name: "샘플 초기화" }).className).toContain("text-critical");
   });
 
   it("lists the rule seed per type with its one row action and the outbox mails with 보기", () => {

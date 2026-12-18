@@ -15,9 +15,9 @@ export function ErrorDetails({ message, items, className }: ErrorDetailsProps) {
     <div
       role="alert"
       className={cn(
-        "border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_7%,var(--surface))]",
-        "rounded-md py-2.5 px-3 text-[13px] mt-3",
-        "[&_b]:block [&_b]:font-semibold [&_b]:text-danger [&_ul]:mt-1.5 [&_ul]:mb-0 [&_ul]:pl-[18px]",
+        "border border-[color-mix(in_srgb,var(--critical-solid)_30%,transparent)] bg-[color-mix(in_srgb,var(--critical-solid)_7%,var(--surface-default))]",
+        "rounded-card py-2.5 px-3 text-13 mt-3",
+        "[&_b]:block [&_b]:font-semibold [&_b]:text-critical [&_ul]:mt-1.5 [&_ul]:mb-0 [&_ul]:pl-4",
         className,
       )}
     >

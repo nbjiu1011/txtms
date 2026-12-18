@@ -2,13 +2,12 @@
 .work {
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr) 340px;
-  border: 1px solid transparent;
-  border-radius: var(--r-lg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
   min-height: 560px;
   /* clip (not hidden): the rounded corners are kept and the side panel can stay sticky in the page scroll */
   overflow: clip;
-  background: var(--surface);
-  box-shadow: var(--lift);
+  background: var(--surface-default);
 }
 .work > * {
   min-width: 0;
@@ -20,8 +19,8 @@
 
 /* content list (.clist) */
 .clist {
-  border-right: 1px solid var(--line);
-  background: var(--sunk);
+  border-right: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
   display: flex;
   flex-direction: column;
 }
@@ -30,16 +29,16 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--font-size-13);
   font-weight: 600;
 }
 .citem {
   display: flex;
   gap: 10px;
-  padding: 11px 14px;
+  padding: 10px 14px;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--border-subtle);
   cursor: pointer;
   align-items: flex-start;
   background: none;
@@ -47,7 +46,7 @@
   width: 100%;
 }
 .citem:hover {
-  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  background: color-mix(in srgb, var(--surface-default) 60%, transparent);
 }
 /* key + title (the pressable part of the row); lays out like the row itself */
 .citemMain {
@@ -58,12 +57,12 @@
   align-items: flex-start;
 }
 .citem.on {
-  background: var(--surface);
-  box-shadow: inset 3px 0 0 var(--brand);
+  background: var(--surface-default);
+  box-shadow: inset 3px 0 0 var(--border-brand);
 }
 .no {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
   width: 26px;
   flex: none;
   padding-top: 1px;
@@ -74,15 +73,15 @@
 }
 .ct b {
   font-weight: 500;
-  font-size: 13px;
+  font-size: var(--font-size-13);
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .ct > span {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 /* reference `.citem .lk` loses to `.citem .ct span` (12px faint) — reproduced as rendered */
 .ct .lk {
@@ -95,7 +94,7 @@
 
 /* editor (.editor) */
 .editor {
-  padding: 18px 22px;
+  padding: 16px 20px;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -109,7 +108,7 @@
 }
 .edTop h3 {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--font-size-16);
   font-weight: 600;
 }
 .sp {
@@ -120,14 +119,14 @@
   height: 15px;
 }
 .counter {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
   text-align: right;
   margin-top: 4px;
 }
 /* channel spec counters (warnings only, never blocking) */
 .counterOver {
-  color: var(--danger);
+  color: var(--critical-solid);
   font-weight: 600;
 }
 .specNotes {
@@ -136,7 +135,7 @@
   padding: 0;
   display: grid;
   gap: 4px;
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 .specNotes li {
   display: flex;
@@ -144,26 +143,26 @@
   gap: 6px;
 }
 .specWarn {
-  color: var(--danger);
+  color: var(--critical-solid);
 }
 .specInfo {
   color: var(--s-wait);
 }
 .specNotice {
   margin: 8px 0 0;
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 .btnrow .inputWarn {
-  border-color: var(--danger);
+  border-color: var(--critical-solid);
   border-style: dashed;
 }
 .lbl {
   margin-bottom: 6px;
 }
 .btnrow {
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
   padding: 10px;
   margin-bottom: 8px;
   display: grid;
@@ -172,31 +171,31 @@
   align-items: center;
 }
 .faintSmall {
-  color: var(--faint);
-  font-size: 12px;
+  color: var(--text-placeholder);
+  font-size: var(--font-size-12);
 }
 .mutedSmall {
-  color: var(--sub);
-  font-size: 12px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-12);
 }
 .chkRow {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   flex-wrap: wrap;
 }
 .cardsField {
   max-width: 200px;
 }
 .cardEd {
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
   padding: 14px;
   margin-bottom: 12px;
 }
 .cardEd h4 {
   margin: 0 0 10px;
-  font-size: 13px;
+  font-size: var(--font-size-13);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -216,21 +215,21 @@
   grid-template-columns: auto 1fr auto;
   gap: 10px;
   align-items: center;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
   padding: 10px 12px;
   margin-bottom: 8px;
 }
 .ext {
   width: 38px;
   height: 38px;
-  border-radius: 6px;
-  background: var(--sunk);
+  border-radius: var(--radius-button);
+  background: var(--surface-muted);
   display: grid;
   place-items: center;
-  font-size: 11px;
+  font-size: var(--font-size-11);
   font-weight: 700;
-  color: var(--sub);
+  color: var(--text-secondary);
   text-transform: uppercase;
 }
 .fileName {
@@ -251,11 +250,11 @@
 /* side panel (.side-panel): beside the editor it stays in view while the page scrolls and scrolls its own body
    (correction results, comments, questions — QA_004), so working through the cards never moves the editor away */
 .sidePanel {
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: var(--surface);
+  background: var(--surface-default);
   position: sticky;
   top: 0;
   align-self: start;
@@ -264,23 +263,23 @@
 }
 .spTabs {
   display: flex;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--border-subtle);
 }
 .spTabs button {
   flex: 1;
   border: 0;
   background: none;
-  padding: 11px 4px;
+  padding: 10px 4px;
   cursor: pointer;
-  color: var(--sub);
-  font-size: 13px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-13);
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
 }
 .spTabs button.on {
-  color: var(--ink);
+  color: var(--text-default);
   font-weight: 600;
-  border-color: var(--ink);
+  border-color: var(--text-default);
 }
 .spBody {
   padding: 14px;
@@ -293,35 +292,35 @@
   margin-bottom: 14px;
 }
 .who {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
   margin-bottom: 4px;
   display: flex;
   gap: 8px;
   align-items: center;
 }
 .who > b {
-  color: var(--ink);
+  color: var(--text-default);
 }
 .qa {
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
   padding: 12px;
   margin-bottom: 10px;
 }
 .q {
-  font-size: 13px;
+  font-size: var(--font-size-13);
 }
 .a {
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px dashed var(--line);
-  font-size: 13px;
-  color: var(--sub);
+  border-top: 1px dashed var(--border-subtle);
+  font-size: var(--font-size-13);
+  color: var(--text-secondary);
 }
 .emptyNote {
-  color: var(--sub);
-  font-size: 12px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-12);
 }
 
 @media (max-width: 1180px) {
@@ -331,7 +330,7 @@
   .work .sidePanel {
     grid-column: 1 / -1;
     border-left: 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--border-subtle);
     /* below the editor: back to the page flow */
     position: static;
     height: auto;
@@ -343,7 +342,7 @@
   }
   .clist {
     border-right: 0;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--border-subtle);
   }
   .grid2 {
     grid-template-columns: 1fr;
@@ -359,7 +358,7 @@
 
 /* correction card → editor: the selected expression's control flashes (reference focusIssue ring) */
 .editor :global([data-flash]) {
-  outline: 2px solid var(--brand-d);
+  outline: 2px solid var(--border-focus);
   outline-offset: 1px;
   transition: outline-color 0.2s;
 }
@@ -368,7 +367,7 @@
 }
 
 .small {
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 /* draft editing (M1) */
@@ -385,17 +384,17 @@
   font-weight: 600;
 }
 .drop {
-  border: 1.5px dashed var(--line2);
-  border-radius: var(--r-md);
-  padding: 18px;
+  border: 1.5px dashed var(--border-muted);
+  border-radius: var(--radius-card);
+  padding: 16px;
   text-align: center;
-  color: var(--sub);
-  font-size: 13px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-13);
   cursor: pointer;
   display: block;
 }
 .drop:hover {
-  border-color: var(--sub);
+  border-color: var(--text-secondary);
 }
 .drop[aria-disabled="true"],
 .drop[aria-busy="true"] {
@@ -411,12 +410,12 @@
 }
 .uploads p {
   margin: 6px 0 0;
-  font-size: 12px;
-  color: var(--sub);
+  font-size: var(--font-size-12);
+  color: var(--text-secondary);
 }
 .uploads p[data-state="blocked"],
 .uploads p[data-state="failed"] {
-  color: var(--danger);
+  color: var(--critical-solid);
 }
 .uploads p[data-state="done"] {
   color: var(--s-done);

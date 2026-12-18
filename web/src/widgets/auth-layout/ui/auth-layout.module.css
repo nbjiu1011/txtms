@@ -2,16 +2,16 @@
   min-height: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: var(--surface);
+  background: var(--surface-default);
 }
 
-/* left: navy marketing panel */
+/* left: strong brand marketing panel */
 .hero {
-  padding: 48px 56px;
+  padding: 40px 60px;
   display: flex;
   flex-direction: column;
-  background: var(--navy);
-  color: var(--on-navy);
+  background: var(--surface-brand-strong);
+  color: var(--text-inverse);
   position: relative;
   overflow: hidden;
 }
@@ -22,8 +22,8 @@
   bottom: -120px;
   width: 420px;
   height: 420px;
-  border-radius: 50%;
-  border: 60px solid var(--brand-ring-7);
+  border-radius: var(--radius-circle);
+  border: 60px solid var(--overlay-white-05);
 }
 .brandRow {
   display: flex;
@@ -32,17 +32,17 @@
   flex-wrap: wrap;
 }
 .brandRow b {
-  font-size: 16px;
+  font-size: var(--font-size-16);
 }
 .hero h1 {
-  margin: 56px 0 16px;
-  font-size: 44px;
+  margin: 60px 0 16px;
+  font-size: var(--font-size-40);
   line-height: 1.14;
   letter-spacing: -0.035em;
   font-weight: 600;
 }
 .lead {
-  color: var(--on-navy-sub2);
+  color: var(--overlay-white-85);
   margin: 0;
   max-width: 34em;
 }
@@ -55,24 +55,24 @@
   z-index: 1;
 }
 .hpCard {
-  background: var(--fixed-surface);
-  color: var(--fixed-ink);
-  border-radius: var(--r-hero);
-  padding: 18px;
-  box-shadow: var(--shadow-hero);
+  background: var(--surface-default);
+  color: var(--text-default);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  box-shadow: var(--shadow-deep);
   position: relative;
 }
 .hpBack {
   position: absolute;
   inset: -14px 26px 14px -14px;
-  background: var(--on-navy-deco);
+  background: var(--overlay-white-10);
   box-shadow: none;
   transform: rotate(-3deg);
 }
 .hpLine {
   height: 8px;
-  border-radius: var(--r-xs);
-  background: var(--on-navy-deco2);
+  border-radius: var(--radius-5);
+  background: var(--overlay-white-10);
   margin: 10px 0;
   width: 70%;
 }
@@ -86,19 +86,19 @@
   margin-bottom: 12px;
 }
 .hpText {
-  font-size: 15px;
+  font-size: var(--font-size-15);
   line-height: 1.75;
   margin: 0;
-  color: var(--fixed-ink);
+  color: var(--text-default);
 }
 .hpText del {
-  text-decoration-color: var(--fixed-danger);
+  text-decoration-color: var(--critical-solid);
   text-decoration-thickness: 2px;
-  color: var(--fixed-faint);
+  color: var(--text-placeholder);
 }
 .hpText ins {
   text-decoration: none;
-  background: linear-gradient(transparent 50%, var(--brand) 50%);
+  background: linear-gradient(transparent 50%, var(--mark) 50%);
   font-weight: 600;
   padding: 0 2px;
 }
@@ -108,15 +108,15 @@
   gap: 8px;
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid var(--fixed-line);
-  font-size: 12px;
-  color: var(--fixed-sub);
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--font-size-12);
+  color: var(--text-secondary);
 }
 .sp {
   flex: 1;
 }
 .hpOk {
-  color: var(--fixed-done);
+  color: var(--s-done);
   font-weight: 600;
 }
 
@@ -130,23 +130,23 @@
   z-index: 1;
 }
 .flow span {
-  font-size: 12px;
+  font-size: var(--font-size-12);
   padding: 6px 10px;
-  border: 1px solid var(--on-navy-line);
+  border: 1px solid var(--overlay-white-10);
   margin: -1px 0 0 -1px;
-  color: var(--on-navy-sub);
+  color: var(--overlay-white-85);
 }
 .flow span.k {
-  color: var(--navy);
-  background: var(--brand);
-  border-color: var(--brand);
+  color: var(--text-inverse);
+  background: var(--action);
+  border-color: var(--action);
   position: relative;
   z-index: 1;
 }
 
 /* right: form panel */
 .panel {
-  padding: 48px 56px;
+  padding: 40px 60px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -158,17 +158,17 @@
     grid-template-columns: 1fr;
   }
   .hero {
-    border-bottom: 1px solid var(--line);
-    padding: 32px 24px;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 30px 20px;
   }
   .hero h1 {
-    font-size: 32px;
+    font-size: var(--font-size-32);
     margin-top: 28px;
   }
   .heroProof {
     margin: 28px 0;
   }
   .panel {
-    padding: 32px 24px;
+    padding: 30px 20px;
   }
 }

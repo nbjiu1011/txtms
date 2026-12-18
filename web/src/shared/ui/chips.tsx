@@ -26,7 +26,7 @@ export function StatusChip({ tone, className, children, ...rest }: StatusChipPro
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 text-[12px] font-semibold py-0.5 pr-[9px] pl-2 rounded-pill whitespace-nowrap",
+        "inline-flex items-center gap-1.5 text-12 font-semibold py-0.5 pr-2 pl-2 rounded-pill whitespace-nowrap",
         "text-(--c) bg-[color-mix(in_srgb,var(--c)_11%,transparent)]",
         "before:content-[''] before:size-[7px] before:rounded-[50%] before:bg-(--c)",
         STATUS_TONE[tone],
@@ -51,9 +51,9 @@ const TYPE_TONE: Record<TypeTone, string> = {
 
 /** Glyph tile size per chip size. */
 const TYPE_GLYPH_SIZE: Record<NonNullable<TypeChipProps["size"]>, string> = {
-  sm: "[&_svg]:size-[22px] [&_svg]:p-1 [&_svg]:rounded-btn",
-  md: "[&_svg]:size-[26px] [&_svg]:p-[5px] [&_svg]:rounded-btn",
-  lg: "[&_svg]:size-[34px] [&_svg]:p-[7px] [&_svg]:rounded-(--r-9)",
+  sm: "[&_svg]:size-[22px] [&_svg]:p-1 [&_svg]:rounded-button",
+  md: "[&_svg]:size-[26px] [&_svg]:p-1 [&_svg]:rounded-button",
+  lg: "[&_svg]:size-[34px] [&_svg]:p-1.5 [&_svg]:rounded-(--radius-card)",
 };
 
 export interface TypeChipProps {
@@ -70,8 +70,8 @@ export function TypeChip({ tone, label, showLabel = false, size = "md", classNam
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 text-(--c) text-[12px] font-medium flex-none",
-        "[&_svg]:bg-[color-mix(in_srgb,var(--c)_12%,var(--surface))] [&_svg]:flex-none [&>span]:text-ink",
+        "inline-flex items-center gap-1.5 text-(--c) text-12 font-medium flex-none",
+        "[&_svg]:bg-[color-mix(in_srgb,var(--c)_12%,var(--surface-default))] [&_svg]:flex-none [&>span]:text-fg-default",
         TYPE_GLYPH_SIZE[size],
         TYPE_TONE[tone],
         className,
@@ -86,12 +86,12 @@ export function TypeChip({ tone, label, showLabel = false, size = "md", classNam
   );
 }
 
-/** `.round` — review round badge (navy + brand text), e.g. "2차". */
+/** `.round` — review round badge (strong brand fill), e.g. "2차". */
 export function RoundBadge({ className, ...rest }: HTMLAttributes<HTMLSpanElement>) {
   return (
     <span
       className={cn(
-        "inline-flex items-baseline gap-0.5 font-bold text-[13px] border-0 bg-navy text-brand rounded-(--r-6) py-0 px-[7px] leading-[22px]",
+        "inline-flex items-baseline gap-0.5 font-bold text-13 border-0 bg-surface-brand-strong text-fg-inverse rounded-button py-0 px-1.5 leading-[22px]",
         className,
       )}
       {...rest}

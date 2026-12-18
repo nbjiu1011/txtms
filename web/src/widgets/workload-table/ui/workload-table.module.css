@@ -1,5 +1,5 @@
 .faint {
-  color: var(--faint);
+  color: var(--text-placeholder);
 }
 .person {
   display: inline-flex;
@@ -8,8 +8,8 @@
 }
 /* reference `p.small.faint{margin:10px 0 0}` under the table */
 .note {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
   margin: 10px 0 0;
 }
 /* the load bar fills its cell */

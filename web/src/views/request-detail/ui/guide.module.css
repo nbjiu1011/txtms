@@ -1,10 +1,10 @@
 .note {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
   margin-top: 0;
 }
 .h {
-  margin: 18px 0 6px;
+  margin: 16px 0 6px;
 }
 .principles {
   white-space: pre-wrap;
@@ -12,39 +12,39 @@
 }
 /* recommended expression card (.proof, not clickable) */
 .proof {
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--brand);
-  border-radius: var(--r-md);
-  padding: 11px 12px;
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--border-brand);
+  border-radius: var(--radius-card);
+  padding: 10px 12px;
   margin-bottom: 8px;
-  background: var(--surface);
+  background: var(--surface-default);
 }
 .pw {
-  font-size: 14px;
+  font-size: var(--font-size-14);
   line-height: 1.5;
 }
 .pw del {
   text-decoration: line-through;
-  text-decoration-color: var(--danger);
+  text-decoration-color: var(--critical-solid);
   text-decoration-thickness: 2px;
-  color: var(--sub);
+  color: var(--text-secondary);
 }
 .pw ins {
   text-decoration: none;
-  background: linear-gradient(transparent 50%, var(--brand) 50%);
+  background: linear-gradient(transparent 50%, var(--mark) 50%);
   padding: 0 2px;
   font-weight: 500;
 }
 .chk {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   cursor: pointer;
-  font-size: 13px;
-  padding: 5px 0;
+  font-size: var(--font-size-13);
+  padding: 4px 0;
 }
 .chk input {
   width: 16px;
   height: 16px;
-  accent-color: var(--navy);
+  accent-color: var(--action);
 }

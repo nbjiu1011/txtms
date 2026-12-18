@@ -1,12 +1,12 @@
 /* reference `p.small.faint` under modal bodies */
 .note {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 /* reference missing-items list `ul{margin:0;padding-left:18px;line-height:1.9}` */
 .missing {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 16px;
   line-height: 1.9;
 }
 /* channel spec warnings of the submit pre-check (never blocking) */
@@ -14,20 +14,22 @@
   margin-top: 12px;
   padding: 10px 12px;
   border: 1px dashed var(--s-wait);
-  border-radius: var(--r-md);
+  border-radius: var(--radius-card);
 }
 /* reference `div.lbl` group labels inside modals */
+/* same as the shared Field label (Label/M/SemiBold) */
 .lbl {
   display: block;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--sub);
-  margin-bottom: 6px;
+  font-size: var(--font-size-15);
+  line-height: var(--leading-body);
+  font-weight: 600;
+  color: var(--text-default);
+  margin-bottom: 8px;
 }
 /* reference `.pick` reviewer checklist */
 .pick {
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
   max-height: 260px;
   overflow: auto;
 }
@@ -35,28 +37,28 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--line);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-subtle);
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--font-size-13);
 }
 .pick label:last-child {
   border-bottom: 0;
 }
 .pick label:hover {
-  background: var(--sunk);
+  background: var(--surface-muted);
 }
 .pick .w {
   margin-left: auto;
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 .primaryField {
   margin-top: 14px;
 }
 .faintSmall {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 .grid2 {
   display: grid;
@@ -70,8 +72,8 @@
 }
 /* reference `p.small.faint` with `margin-top:0` under the due date */
 .dueNote {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
   margin-top: 0;
 }
 /* reference `mTa` (rows 3, min-height 84px) */
@@ -89,5 +91,5 @@
   white-space: nowrap;
 }
 .small {
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }

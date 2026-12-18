@@ -21,7 +21,7 @@ export interface SubTabsProps<K extends string> {
 }
 
 /**
- * `.subtabs` — underlined section tabs (navy underline on the selected tab), on radix Tabs (arrow keys
+ * Section tabs (the guide has no tab component: selected = default text, SemiBold, 2px brand underline), on radix Tabs (arrow keys
  * move between tabs, Enter/Space selects). Only the tab list is rendered: the caller renders the
  * selected section itself, so the triggers carry no `aria-controls`.
  */
@@ -31,10 +31,9 @@ export function SubTabs<K extends string>({ items, value, onChange, label, class
       <Tabs.List
         aria-label={label}
         // Horizontal scroll only (overflow-x: auto alone turns overflow-y to auto as well). The 1px baseline is an
-        // inset shadow and each tab ends 1px above it with a 1px underline — the reference look (navy line on the gray
-        // baseline) without pulling the tabs into a border, which overflowed the list and showed a vertical scrollbar.
+        // inset shadow, so the tabs' underline sits on it without a border that would overflow the list.
         className={cn(
-          "mb-[18px] flex gap-[18px] overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--line)]",
+          "mb-5 flex gap-5 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--border-subtle)]",
           className,
         )}
       >
@@ -48,16 +47,14 @@ export function SubTabs<K extends string>({ items, value, onChange, label, class
               if (item.key !== value) onChange(item.key);
             }}
             className={cn(
-              "mb-px flex cursor-pointer items-center gap-1.5 border-0 border-b border-transparent bg-transparent px-0 py-[9px]",
-              "whitespace-nowrap text-sub",
-              // the reference adds an empty ::after to the selected tab: one more flex gap (6px) of width
-              "data-[state=active]:border-navy data-[state=active]:font-semibold data-[state=active]:text-ink",
-              "data-[state=active]:after:content-['']",
+              "flex cursor-pointer items-center gap-1.5 border-0 border-b-2 border-transparent bg-transparent px-0 py-2.5",
+              "whitespace-nowrap text-15 font-medium text-fg-secondary hover:text-fg-default",
+              "data-[state=active]:border-line-brand data-[state=active]:font-semibold data-[state=active]:text-fg-default",
             )}
           >
             {item.label}
             {item.count !== undefined ? (
-              <span className="rounded-md bg-sunk px-1.5 text-[11px] font-medium text-sub">{item.count}</span>
+              <span className="rounded-pill bg-surface-muted px-1.5 text-12 font-semibold text-fg-secondary">{item.count}</span>
             ) : null}
           </Tabs.Trigger>
         ))}
@@ -77,7 +74,7 @@ export interface SegProps<K extends string> {
 }
 
 /**
- * `.seg` — segmented single choice (selected = navy), on radix ToggleGroup (single): arrow keys move
+ * Segmented single choice (guide ghost-menu look; selected = inverse fill), on radix ToggleGroup (single): arrow keys move
  * between options. Clicking the selected option keeps it selected.
  */
 export function Seg<K extends string>({ options, value, onChange, label, className }: SegProps<K>) {
@@ -89,15 +86,15 @@ export function Seg<K extends string>({ options, value, onChange, label, classNa
         if (next) onChange(next as K);
       }}
       aria-label={label}
-      className={cn("inline-flex overflow-hidden rounded-md border border-line2", className)}
+      className={cn("inline-flex overflow-hidden rounded-button border border-line-subtle", className)}
     >
       {options.map((opt) => (
         <ToggleGroup.Item
           key={opt.key}
           value={opt.key}
           className={cn(
-            "cursor-pointer border-0 border-r border-line bg-surface px-3 py-1.5 text-[13px] text-sub last:border-r-0",
-            "data-[state=on]:bg-navy data-[state=on]:text-(--on-navy)",
+            "h-9 cursor-pointer border-0 border-r border-line-subtle bg-surface-muted px-2.5 text-15 font-medium text-fg-default last:border-r-0",
+            "hover:bg-surface-hover data-[state=on]:bg-surface-inverse data-[state=on]:font-semibold data-[state=on]:text-fg-inverse",
           )}
         >
           {opt.label}

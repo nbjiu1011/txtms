@@ -14,13 +14,13 @@ export interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
   required?: boolean;
 }
 
-/** `.fld > label` / `.lbl` — 13px/500 sub. */
+/** Field label — Label/M/SemiBold, default text. */
 export function Label({ required, className, ...rest }: LabelProps) {
   return (
     <label
       className={cn(
-        "text-[13px] font-medium text-sub",
-        required && "after:text-danger after:content-['_*']",
+        "text-15 leading-[var(--leading-body)] font-semibold text-fg-default",
+        required && "after:text-critical after:content-['_*']",
         className,
       )}
       {...rest}
@@ -29,11 +29,11 @@ export function Label({ required, className, ...rest }: LabelProps) {
 }
 
 export function Hint({ className, ...rest }: HTMLAttributes<HTMLSpanElement>) {
-  return <span className={cn("text-[12px] text-faint", className)} {...rest} />;
+  return <span className={cn("text-12 font-light text-fg-secondary", className)} {...rest} />;
 }
 
 export function ErrorMessage({ className, ...rest }: HTMLAttributes<HTMLSpanElement>) {
-  return <span role="alert" className={cn("text-[12px] text-danger", className)} {...rest} />;
+  return <span role="alert" className={cn("text-12 font-light text-critical", className)} {...rest} />;
 }
 
 export interface FieldProps {
@@ -47,10 +47,10 @@ export interface FieldProps {
   children: ReactNode;
 }
 
-/** `.fld` — label, control, hint and error message stacked with a 5px gap. */
+/** Label, control, caption (hint) and error message stacked (guide `input/textfield`: 8px label gap, 4px caption gap). */
 export function Field({ label, htmlFor, required, hint, error, className, children }: FieldProps) {
   return (
-    <div className={cn("mb-3.5 flex flex-col gap-[5px]", className)}>
+    <div className={cn("mb-4 flex flex-col gap-1 [&>label]:mb-1", className)}>
       {label ? (
         <Label htmlFor={htmlFor} required={required}>
           {label}
@@ -67,7 +67,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   ref?: Ref<HTMLInputElement>;
 }
 
-/** `.in` — text input (min-h 34, focus ring). */
+/** Text input — guide `input/iconfield` (h40). */
 export function Input({ className, ref, ...rest }: InputProps) {
   return <input ref={ref} className={cn(CONTROL_CLASS, className)} {...rest} />;
 }
@@ -76,7 +76,7 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   ref?: Ref<HTMLTextAreaElement>;
 }
 
-/** `.ta` — textarea (min-h 120, lh 1.6, vertical resize). */
+/** Textarea — guide `input/textarea` (min-h 120, vertical resize). */
 export function Textarea({ className, ref, ...rest }: TextareaProps) {
   return <textarea ref={ref} className={cn(CONTROL_CLASS, TEXTAREA_CLASS, className)} {...rest} />;
 }

@@ -1,9 +1,9 @@
 /* request header (.req-head) — --c is the status color */
 .reqHead {
   position: relative;
-  border-bottom: 1px solid var(--line);
-  padding: 22px 32px 0;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 6%, var(--surface)) 0, var(--surface) 120px);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 20px 30px 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 6%, var(--surface-default)) 0, var(--surface-default) 120px);
 }
 .reqHead::before {
   content: "";
@@ -18,8 +18,8 @@
   padding-bottom: 16px;
 }
 .crumb {
-  font-size: 13px;
-  color: var(--faint);
+  font-size: var(--font-size-13);
+  color: var(--text-placeholder);
   margin-bottom: 6px;
 }
 .crumb a {
@@ -38,13 +38,13 @@
 }
 .reqTitle h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: var(--font-size-21);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.3;
 }
 .contentHead .reqTitle h1 {
-  font-size: 19px;
+  font-size: var(--font-size-20);
 }
 .sp {
   flex: 1;
@@ -58,13 +58,13 @@
 .reqMeta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 22px;
-  margin: 12px 0 18px;
-  font-size: 13px;
-  color: var(--sub);
+  gap: 6px 20px;
+  margin: 12px 0 16px;
+  font-size: var(--font-size-13);
+  color: var(--text-secondary);
 }
 .reqMeta b {
-  color: var(--ink);
+  color: var(--text-default);
   font-weight: 500;
   margin-left: 6px;
 }
@@ -77,17 +77,17 @@
   margin-bottom: 0;
 }
 .reqBody {
-  padding: 22px 32px 64px;
-  background: var(--bg);
+  padding: 20px 30px 60px;
+  background: var(--surface-muted);
 }
 @media (max-width: 860px) {
   .reqHead {
-    padding: 18px 16px 0;
+    padding: 16px 16px 0;
   }
   .contentHead {
     padding-bottom: 16px;
   }
   .reqBody {
-    padding: 18px 16px 48px;
+    padding: 16px 16px 40px;
   }
 }

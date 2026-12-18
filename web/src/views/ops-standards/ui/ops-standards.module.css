@@ -1,5 +1,5 @@
 .block {
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 /* reference `.tbl.mx` */
 .mx td,
@@ -15,12 +15,12 @@
 select.cellSel {
   height: 30px;
   min-height: 30px;
-  padding: 3px 8px;
-  font-size: 12px;
+  padding: 2px 8px;
+  font-size: var(--font-size-12);
 }
 .ck {
-  font-size: 11px;
-  color: var(--faint);
+  font-size: var(--font-size-11);
+  color: var(--text-placeholder);
 }
 .unchecked {
   color: var(--s-wait);
@@ -29,8 +29,8 @@ select.cellSel {
   align-self: flex-start;
 }
 .rowSub {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
   font-weight: 400;
 }
 select.headSel {
@@ -38,15 +38,15 @@ select.headSel {
   width: auto;
   height: 30px;
   min-height: 30px;
-  padding: 3px 8px;
-  font-size: 12px;
+  padding: 2px 8px;
+  font-size: var(--font-size-12);
 }
 .effRow {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--border-subtle);
 }
 .effType {
   min-width: 90px;
@@ -58,36 +58,36 @@ select.headSel {
   flex: 1;
 }
 .mutedSmall {
-  font-size: 12px;
-  color: var(--sub);
+  font-size: var(--font-size-12);
+  color: var(--text-secondary);
 }
 .faintSmall {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 p.faintSmall {
   margin: 12px 0 0;
 }
 .faintNote {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
   margin: 12px 0 0;
 }
 .small {
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 .faint {
-  color: var(--faint);
+  color: var(--text-placeholder);
 }
 /* data set page header: title with the 배정표 button next to it */
 .dsHead {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 .dsHead h1 {
-  font-size: 24px;
+  font-size: var(--font-size-24);
   line-height: 1.3;
   margin: 0;
   font-weight: 600;

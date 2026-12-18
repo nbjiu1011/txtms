@@ -22,7 +22,7 @@ export interface CheckboxProps
   ref?: Ref<HTMLButtonElement>;
 }
 
-/** `.chk` — inline checkbox with label (navy when checked), on radix Checkbox. */
+/** Guide `input/checkbox` — 22px box, inverse (black) when checked, Body/XS/Medium label; on radix Checkbox. */
 export function Checkbox({
   label,
   labelClassName,
@@ -38,7 +38,13 @@ export function Checkbox({
   ...rest
 }: CheckboxProps) {
   return (
-    <label className={cn("inline-flex cursor-pointer items-center gap-[7px] text-[13px]", labelClassName)}>
+    <label
+      className={cn(
+        "inline-flex cursor-pointer items-center gap-2 py-1 text-14 font-medium text-fg-default",
+        "has-[:disabled]:cursor-not-allowed has-[:disabled]:text-fg-disabled",
+        labelClassName,
+      )}
+    >
       <RCheckbox.Root
         ref={ref}
         name={name || undefined}
@@ -52,17 +58,18 @@ export function Checkbox({
           onChange?.({ target: { checked: next === true, name } });
         }}
         className={cn(
-          "my-[3px] mr-[3px] ml-1 grid size-4 shrink-0 cursor-pointer place-items-center p-0",
-          "rounded-(--r-3) border border-sub bg-surface text-(--on-navy)",
-          "data-[state=checked]:border-navy data-[state=checked]:bg-navy",
-          "disabled:cursor-not-allowed disabled:opacity-50",
+          "grid size-[22px] shrink-0 cursor-pointer place-items-center rounded-0 p-0",
+          "border border-line-default bg-surface-muted text-fg-inverse",
+          "data-[state=checked]:border-surface-inverse data-[state=checked]:bg-surface-inverse",
+          "disabled:cursor-not-allowed disabled:border-line-subtle",
+          "disabled:data-[state=checked]:border-line-default disabled:data-[state=checked]:bg-line-default",
           className,
         )}
         {...rest}
       >
         <RCheckbox.Indicator>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          <svg width="10" height="7" viewBox="0 0 10 7" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M1 3.2 3.9 6 9 1" />
           </svg>
         </RCheckbox.Indicator>
       </RCheckbox.Root>

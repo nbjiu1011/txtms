@@ -29,7 +29,7 @@ export function AssignQueue({ title, view, projectId, users, onOpen, onAssign, e
   const total = list.data?.page.totalElements ?? 0;
 
   const columns: DataTableColumn<AssignQueueRow>[] = [
-    { id: "id", name: "요청 ID", width: "128px", cell: (r) => <span className="whitespace-nowrap text-sub">{r.id}</span> },
+    { id: "id", name: "요청 ID", width: "128px", cell: (r) => <span className="whitespace-nowrap text-fg-secondary">{r.id}</span> },
     {
       id: "title",
       name: "제목",

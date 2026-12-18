@@ -137,8 +137,8 @@ describe("AdminUserDetailView", () => {
 
   it("the destructive account actions use the warn look", () => {
     setup(member({ admin: true }));
-    expect(screen.getByRole("button", { name: "비활성화" }).className).toContain("text-danger");
-    expect(screen.getByRole("button", { name: "관리자 해제" }).className).toContain("text-danger");
+    expect(screen.getByRole("button", { name: "비활성화" }).className).toContain("text-critical");
+    expect(screen.getByRole("button", { name: "관리자 해제" }).className).toContain("text-critical");
   });
 
   it("an inactive user can be reactivated", () => {

@@ -1,5 +1,5 @@
 .block {
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .actions {
   display: flex;
@@ -21,11 +21,11 @@
   flex: 1;
 }
 .faint {
-  color: var(--faint);
-  font-size: 13px;
+  color: var(--text-placeholder);
+  font-size: var(--font-size-13);
 }
 .workSummary {
-  font-size: 13px;
-  color: var(--sub);
-  border-bottom: 1px solid var(--line);
+  font-size: var(--font-size-13);
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-subtle);
 }

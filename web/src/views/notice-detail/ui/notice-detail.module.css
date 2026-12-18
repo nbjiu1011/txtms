@@ -1,16 +1,16 @@
 .body {
-  font-size: 14px;
-  color: var(--ink);
+  font-size: var(--font-size-14);
+  color: var(--text-default);
 }
 .meta {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 14px;
-  font-size: 13px;
-  color: var(--sub);
+  font-size: var(--font-size-13);
+  color: var(--text-secondary);
 }
 .block {
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .actions {
   display: flex;

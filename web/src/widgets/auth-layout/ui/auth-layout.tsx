@@ -7,7 +7,7 @@ export interface AuthLayoutProps {
   children: ReactNode;
 }
 
-/** `.login` — navy hero on the left, form panel on the right (single column ≤860px). */
+/** `.login` — strong brand hero on the left, form panel on the right (single column ≤860px). */
 export function AuthLayout({ hero, children }: AuthLayoutProps) {
   return (
     // the page's main landmark (hero + form): no visual role of its own

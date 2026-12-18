@@ -4,11 +4,11 @@
 }
 .title {
   margin: 0 0 4px;
-  font-size: 20px;
+  font-size: var(--font-size-20);
 }
 .lead {
-  margin: 0 0 18px;
-  color: var(--sub);
+  margin: 0 0 16px;
+  color: var(--text-secondary);
 }
 .remember {
   margin-bottom: 12px;
@@ -18,22 +18,22 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 26px;
+  margin-bottom: 28px;
 }
 .policy {
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 /* demo persona list */
 .personaLabel {
   margin-bottom: 8px;
-  font-size: 13px;
+  font-size: var(--font-size-13);
   font-weight: 500;
-  color: var(--sub);
+  color: var(--text-secondary);
 }
 .personaLabel span {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
   font-weight: 400;
 }
 .persona {
@@ -41,18 +41,18 @@
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
   margin-bottom: 8px;
   cursor: pointer;
-  background: var(--surface);
+  background: var(--surface-default);
   width: 100%;
   text-align: left;
   transition: border-color 0.12s;
 }
 .persona:hover {
-  border-color: var(--navy);
-  box-shadow: var(--lift);
+  border-color: var(--border-brand);
+  box-shadow: var(--shadow-basic);
 }
 .persona[disabled] {
   cursor: progress;
@@ -65,27 +65,27 @@
   font-weight: 600;
 }
 .pn span {
-  font-size: 12px;
-  color: var(--sub);
+  font-size: var(--font-size-12);
+  color: var(--text-secondary);
 }
 .pn b span {
   font-weight: 400;
 }
 .disclaimer {
   margin-top: 14px;
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 
 /* temporary sign-up entry (development server only) */
 .signupLink {
-  margin: 18px 0 0;
+  margin: 16px 0 0;
   padding-top: 14px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-  color: var(--sub);
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--font-size-13);
+  color: var(--text-secondary);
 }
 .signupLink a {
-  color: var(--focus);
+  color: var(--border-focus);
   font-weight: 600;
 }

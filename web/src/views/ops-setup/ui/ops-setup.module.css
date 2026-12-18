@@ -2,13 +2,13 @@ select.custSel {
   width: auto;
 }
 .block {
-  margin-top: 18px;
+  margin-top: 16px;
 }
 /* reference `.setup-grid` */
 .setupGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 18px;
+  gap: 16px;
   align-items: start;
 }
 @media (max-width: 860px) {
@@ -28,21 +28,21 @@ select.custSel {
 .step {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 3px 12px;
+  gap: 2px 12px;
   align-items: center;
   padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--line2);
-  border-radius: var(--r-sm);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--border-muted);
+  border-radius: var(--radius-button);
 }
 .step b {
-  font-size: 13px;
+  font-size: var(--font-size-13);
   font-weight: 600;
 }
 .step > span {
   grid-column: 1;
-  color: var(--sub);
-  font-size: 12px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-12);
 }
 .step > button {
   grid-row: 1 / 3;
@@ -54,7 +54,7 @@ select.custSel {
 .doneMark {
   color: var(--s-done);
   font-weight: 500;
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 .headBtn {
   margin-left: auto;
@@ -66,33 +66,33 @@ select.custSel {
   padding-top: 12px;
 }
 .mutedSmall {
-  font-size: 12px;
-  color: var(--sub);
+  font-size: var(--font-size-12);
+  color: var(--text-secondary);
   margin: 0;
 }
 .faintSmall {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
   margin: 16px 0 0;
 }
 .smallFaint {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 .faint {
-  color: var(--faint);
+  color: var(--text-placeholder);
 }
 .when {
   white-space: nowrap;
 }
 .detail {
-  font-size: 12px;
-  color: var(--sub);
+  font-size: var(--font-size-12);
+  color: var(--text-secondary);
 }
 .mailBody {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  font-size: 13px;
+  font-size: var(--font-size-13);
 }
 .masked {
   margin-left: 8px;

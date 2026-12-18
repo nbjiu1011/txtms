@@ -164,7 +164,7 @@ describe("고객사 상세", () => {
     fireEvent.click(screen.getByRole("button", { name: "비활성화" }));
     const d = screen.getByRole("dialog", { name: "고객사 「새봄은행」를 비활성화할까요?" });
     expect(within(d).getByLabelText(/비활성 사유/)).toBeTruthy();
-    expect(within(d).getByRole("button", { name: "비활성화" }).className).toContain("text-danger");
+    expect(within(d).getByRole("button", { name: "비활성화" }).className).toContain("text-critical");
   });
 
   it("offers 사용 재개 for an inactive customer and runs it at once", async () => {

@@ -1,10 +1,10 @@
 .block {
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .domain {
   display: block;
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 .num {
   font-variant-numeric: tabular-nums;
@@ -12,7 +12,7 @@
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 18px;
+  gap: 16px;
   align-items: start;
 }
 @media (max-width: 860px) {
@@ -22,42 +22,42 @@
 }
 .headMeta {
   margin-left: auto;
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
   white-space: pre;
 }
 .headBtn {
   margin-left: auto;
 }
 .smallFaint {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 .faint {
-  color: var(--faint);
+  color: var(--text-placeholder);
 }
 .note {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
   margin: 12px 0 0;
 }
 .audit {
-  margin-top: 18px;
+  margin-top: 16px;
 }
 select.filter {
   margin-left: auto;
   width: auto;
   min-height: 30px;
   height: 30px;
-  padding: 3px 8px;
-  font-size: 12px;
+  padding: 2px 8px;
+  font-size: var(--font-size-12);
 }
 .when {
   white-space: nowrap;
 }
 .detail {
-  font-size: 12px;
-  color: var(--sub);
+  font-size: var(--font-size-12);
+  color: var(--text-secondary);
 }
 .rowActions {
   display: flex;
@@ -72,8 +72,8 @@ select.filter {
 }
 .smallBlock {
   display: block;
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 .line {
   display: block;

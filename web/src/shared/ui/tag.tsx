@@ -9,15 +9,15 @@ export interface TagProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const TAG_BASE =
-  "inline-flex items-center gap-1 text-[12px] py-px px-[7px] rounded-(--r-xs) border whitespace-nowrap";
+  "inline-flex items-center gap-1 text-13 font-medium leading-[var(--leading-body)] py-0.5 px-2.5 rounded-pill border whitespace-nowrap";
 
-/** Border/text/background per variant (each sets all three so nothing has to be overridden). */
+/** Guide `content/tag-chip` shape (pill, brand-subtle fill, brand text) for the default. Border/text/background per variant (each sets all three so nothing has to be overridden). */
 const TAG_VARIANT: Record<TagVariant, string> = {
-  default: "border-line text-sub bg-surface",
-  hot: "border-[color-mix(in_srgb,var(--danger)_40%,var(--line))] text-danger bg-surface",
-  flag: "border-dashed border-s-wait text-s-wait bg-surface",
-  recall: "border-transparent text-danger bg-danger-soft font-medium",
-  fill: "border-transparent text-sub bg-sunk",
+  default: "border-transparent text-fg-brand bg-surface-brand-subtle",
+  hot: "border-transparent text-critical bg-critical-subtle",
+  flag: "border-dashed border-s-wait text-s-wait bg-surface-default",
+  recall: "border-transparent text-critical bg-critical-subtle font-medium",
+  fill: "border-transparent text-fg-secondary bg-surface-muted",
 };
 
 export function Tag({ variant = "default", className, ...rest }: TagProps) {

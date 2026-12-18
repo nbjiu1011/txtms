@@ -1,7 +1,7 @@
 /* page header (.today / .hello) */
 .today {
-  font-size: 13px;
-  color: var(--sub);
+  font-size: var(--font-size-13);
+  color: var(--text-secondary);
   margin-bottom: 6px;
   display: inline-flex;
   align-items: center;
@@ -11,26 +11,26 @@
   content: "";
   width: 18px;
   height: 8px;
-  border-radius: 4px;
-  background: var(--brand);
+  border-radius: var(--radius-5);
+  background: var(--action);
 }
 div.hello h1 {
-  font-size: 28px;
+  font-size: var(--font-size-28);
   letter-spacing: -0.03em;
 }
 @media (max-width: 860px) {
   div.hello h1 {
-    font-size: 22px;
+    font-size: var(--font-size-21);
   }
 }
 
 /* pipeline (.pipe) */
 .pipe {
-  background: var(--navy);
-  color: var(--on-navy);
-  border-radius: var(--r-lg);
-  padding: 18px 20px 12px;
-  margin-bottom: 18px;
+  background: var(--surface-brand-strong);
+  color: var(--text-inverse);
+  border-radius: var(--radius-card);
+  padding: 16px 20px 12px;
+  margin-bottom: 16px;
   position: relative;
   overflow: hidden;
 }
@@ -41,8 +41,8 @@ div.hello h1 {
   top: -60px;
   width: 220px;
   height: 220px;
-  border-radius: 50%;
-  border: 28px solid var(--brand-ring-8);
+  border-radius: var(--radius-circle);
+  border: 28px solid var(--overlay-white-05);
 }
 .pipeH {
   display: flex;
@@ -52,19 +52,19 @@ div.hello h1 {
   position: relative;
 }
 .pipeH b {
-  font-size: 15px;
+  font-size: var(--font-size-15);
 }
 .pipeH span {
-  font-size: 13px;
-  color: var(--on-navy-sub);
+  font-size: var(--font-size-13);
+  color: var(--overlay-white-85);
 }
 .pipeBar {
   display: flex;
-  gap: 3px;
+  gap: 2px;
   height: 10px;
-  border-radius: 5px;
+  border-radius: var(--radius-button);
   overflow: hidden;
-  background: var(--on-navy-track);
+  background: var(--overlay-white-10);
   position: relative;
 }
 .pipeBar i {
@@ -85,21 +85,21 @@ div.hello h1 {
   text-align: left;
   padding: 10px 8px 8px 0;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: var(--radius-card);
 }
 .pipeS:hover .pipeN {
-  color: var(--brand);
+  text-decoration: underline;
 }
 .pipeN {
   display: block;
-  font-size: 26px;
+  font-size: var(--font-size-24);
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.2;
 }
 .pipeL {
-  font-size: 12px;
-  color: var(--on-navy-sub2);
+  font-size: var(--font-size-12);
+  color: var(--overlay-white-85);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -107,7 +107,7 @@ div.hello h1 {
 .dot {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
 }
 .draft {
   background: var(--s-draft-on-dark);
@@ -125,19 +125,19 @@ div.hello h1 {
   background: var(--s-appr-on-dark);
 }
 .done {
-  background: var(--brand);
+  background: var(--success);
 }
 
 /* body columns (.dash) */
 .dash {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 18px;
+  gap: 16px;
 }
 .dash > div {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
 @media (max-width: 1180px) {
@@ -152,8 +152,8 @@ div.hello h1 {
   width: auto;
 }
 .dueText {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 
 /* compact workload rows */
@@ -171,12 +171,12 @@ div.hello h1 {
   flex: 1;
 }
 .wlN {
-  font-size: 12px;
+  font-size: var(--font-size-12);
   width: 40px;
   text-align: right;
 }
 .muted {
-  color: var(--sub);
+  color: var(--text-secondary);
 }
 .listPanel {
   border: 1px solid transparent;

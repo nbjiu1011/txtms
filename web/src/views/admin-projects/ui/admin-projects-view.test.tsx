@@ -97,7 +97,7 @@ describe("AdminProjectsView", () => {
     const info = within(await openInfo("프로젝트 1"));
     expect(info.getByRole("button", { name: "수정" })).toBeTruthy();
     expect(info.getByRole("button", { name: "구성원" })).toBeTruthy();
-    expect(info.getByRole("button", { name: "사용 중지" }).className).toContain("text-danger");
+    expect(info.getByRole("button", { name: "사용 중지" }).className).toContain("text-critical");
     expect(info.queryByRole("button", { name: "삭제" })).toBeNull();
   });
 
@@ -106,7 +106,7 @@ describe("AdminProjectsView", () => {
     expect(within(row("프로젝트 2")).getByText("중지")).toBeTruthy();
     const info = within(await openInfo("프로젝트 2"));
     expect(info.getByRole("button", { name: "사용" })).toBeTruthy();
-    expect(info.getByRole("button", { name: "삭제" }).className).toContain("text-danger");
+    expect(info.getByRole("button", { name: "삭제" }).className).toContain("text-critical");
   });
 
   it("opens the information from a row click and moves on to 구성원", async () => {

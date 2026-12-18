@@ -106,8 +106,8 @@ describe("AdminNoticeDetailView", () => {
     expect(previous.textContent).toContain("이전 본문");
     fireEvent.click(within(previous).getAllByRole("button", { name: "닫기" })[0]);
     expect(screen.getByRole("button", { name: "수정" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "게시 중지" }).className).toContain("text-danger");
-    expect(screen.getByRole("button", { name: "삭제" }).className).toContain("text-danger");
+    expect(screen.getByRole("button", { name: "게시 중지" }).className).toContain("text-critical");
+    expect(screen.getByRole("button", { name: "삭제" }).className).toContain("text-critical");
     expect(screen.queryByRole("button", { name: "게시" })).toBeNull();
   });
 

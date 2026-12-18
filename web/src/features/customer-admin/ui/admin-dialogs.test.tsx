@@ -401,7 +401,7 @@ describe("Notice edit, publish and delete", { timeout: 20_000 }, () => {
     const onClose = vi.fn();
     wrap(<NoticeConfirmDialog confirm={{ notice, action: "delete" }} onClose={onClose} />);
     expect(screen.getByRole("dialog", { name: "「점검 안내」 공지를 삭제할까요?" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "삭제" }).className).toContain("text-danger");
+    expect(screen.getByRole("button", { name: "삭제" }).className).toContain("text-critical");
     fireEvent.click(screen.getByRole("button", { name: "삭제" }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(remove).toHaveBeenCalledWith(5);

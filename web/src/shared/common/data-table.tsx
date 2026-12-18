@@ -101,7 +101,7 @@ export function DataTable<T extends RowData>({
 
   return (
     <div className={cn("overflow-x-auto", className)} aria-busy={loading || undefined}>
-      <table aria-label={label} className="w-full border-collapse text-[13px] text-ink">
+      <table aria-label={label} className="w-full border-collapse text-14 text-fg-default">
         <thead>
           {table.getHeaderGroups().map((group) => (
             <tr key={group.id}>
@@ -113,7 +113,7 @@ export function DataTable<T extends RowData>({
                     scope="col"
                     style={layout(col)}
                     className={cn(
-                      "h-[38px] border-b border-line px-3 text-left align-middle text-[12px] font-medium whitespace-nowrap text-sub",
+                      "h-10 border-b border-line-subtle bg-surface-muted px-3 text-left align-middle text-13 font-semibold whitespace-nowrap text-fg-secondary",
                       col?.right && "text-right",
                       col?.center && "text-center",
                     )}
@@ -128,14 +128,14 @@ export function DataTable<T extends RowData>({
         <tbody>
           {loading ? (
             <tr>
-              <td colSpan={columns.length} className="px-3 py-8 text-center text-sub">
+              <td colSpan={columns.length} className="px-3 py-7.5 text-center text-fg-secondary">
                 불러오는 중…
               </td>
             </tr>
           ) : rows.length === 0 ? (
             <tr>
               <td colSpan={columns.length} className="p-0">
-                {empty ?? <div className="px-3 py-8 text-center text-sub">표시할 항목이 없습니다.</div>}
+                {empty ?? <div className="px-3 py-7.5 text-center text-fg-secondary">표시할 항목이 없습니다.</div>}
               </td>
             </tr>
           ) : (
@@ -144,8 +144,8 @@ export function DataTable<T extends RowData>({
                 key={row.id}
                 onClick={clickable ? (event) => openFromRow(event, () => onRowClick(row.original)) : undefined}
                 className={cn(
-                  "border-b border-line last:border-b-0",
-                  clickable && "cursor-pointer hover:bg-indigo-soft",
+                  "border-b border-line-subtle last:border-b-0",
+                  clickable && "cursor-pointer hover:bg-surface-muted",
                 )}
               >
                 {row.getAllCells().map((cell) => {
@@ -210,7 +210,7 @@ export function RowLink({ onClick, children, label }: { onClick: () => void; chi
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="cursor-pointer border-0 bg-transparent p-0 text-left font-medium text-ink hover:underline focus-visible:underline"
+      className="cursor-pointer border-0 bg-transparent p-0 text-left font-medium text-fg-default hover:underline focus-visible:underline"
     >
       {children}
     </button>

@@ -12,6 +12,7 @@ import {
   type Ref,
 } from "react";
 import { cn } from "@/shared/lib";
+import { Icon } from "@/shared/ui";
 import { CONTROL_CLASS } from "./control";
 
 /**
@@ -117,17 +118,17 @@ export function Select({
         data-value={value === undefined ? undefined : String(value)}
         className={cn(
           CONTROL_CLASS,
-          "flex cursor-default items-center justify-between gap-2 data-placeholder:text-faint",
+          "flex cursor-pointer items-center justify-between gap-2.5 data-placeholder:text-fg-placeholder",
+          "data-[state=open]:border-line-strong [&[data-state=open]_svg]:rotate-180",
           className,
         )}
         {...rest}
       >
         {/*
-          Like a native select: the text starts 4px inside the padding, the line box is a whole 22px (the box is
-          38px like `.in`), and the width fits the widest option (hidden copies share the grid cell), so an
-          auto-width filter select does not change size with the selection.
+          The width fits the widest option (hidden copies share the grid cell), so an auto-width filter select
+          does not change size with the selection.
         */}
-        <span className="ml-1 grid min-w-0 grid-cols-[minmax(0,1fr)] leading-[22px]">
+        <span className="grid min-w-0 grid-cols-[minmax(0,1fr)]">
           <span className="col-start-1 row-start-1 truncate">
             <RSelect.Value placeholder={placeholder} />
           </span>
@@ -137,8 +138,8 @@ export function Select({
             </span>
           ))}
         </span>
-        <RSelect.Icon className="-mr-1.5 grid shrink-0 place-items-center text-ink">
-          <Chevron />
+        <RSelect.Icon className="grid shrink-0 place-items-center text-icon-default">
+          <Icon name="arrowDown" size={16} />
         </RSelect.Icon>
       </RSelect.Trigger>
       <RSelect.Portal>
@@ -148,10 +149,10 @@ export function Select({
           collisionPadding={8}
           className={cn(
             "z-70 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width)",
-            "overflow-hidden rounded-md border border-line bg-surface shadow-pop",
+            "overflow-hidden border border-line-subtle bg-surface-muted shadow-deep",
           )}
         >
-          <RSelect.Viewport className="p-1">
+          <RSelect.Viewport>
             {items.map((item) => (
               <RSelect.Item
                 key={item.value}
@@ -159,14 +160,12 @@ export function Select({
                 data-value={item.value === EMPTY_VALUE ? "" : item.value}
                 disabled={item.disabled}
                 className={cn(
-                  "relative flex cursor-pointer items-center rounded-sm py-1.5 pr-2.5 pl-7 text-[13px] outline-none select-none",
-                  "data-highlighted:bg-sunk data-[state=checked]:font-medium",
-                  "data-disabled:cursor-not-allowed data-disabled:opacity-45",
+                  // guide `dropdown/menu-40`: hover = surface-hover, selected = SemiBold, disabled = disabled text
+                  "flex min-h-10 cursor-pointer items-center px-5 py-2 text-16 font-medium outline-none select-none",
+                  "data-highlighted:bg-surface-hover data-[state=checked]:font-semibold",
+                  "data-disabled:cursor-not-allowed data-disabled:text-fg-disabled",
                 )}
               >
-                <RSelect.ItemIndicator className="absolute left-2 grid place-items-center text-navy">
-                  <Check />
-                </RSelect.ItemIndicator>
                 <RSelect.ItemText>{item.label}</RSelect.ItemText>
               </RSelect.Item>
             ))}
@@ -177,19 +176,4 @@ export function Select({
   );
 }
 
-/** Same size and weight as Chrome's native select arrow (9×5, bold). */
-function Chevron() {
-  return (
-    <svg width="11" height="7" viewBox="0 0 11 7" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M1.5 1.5l4 4 4-4" />
-    </svg>
-  );
-}
 
-function Check() {
-  return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  );
-}

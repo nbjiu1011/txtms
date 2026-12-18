@@ -1,7 +1,7 @@
 .page {
   min-height: 100%;
-  background: var(--bg);
-  padding: 0 0 64px;
+  background: var(--surface-muted);
+  padding: 0 0 60px;
 }
 
 .top {
@@ -9,33 +9,33 @@
   align-items: center;
   gap: 12px;
   height: var(--top-h);
-  padding: 0 32px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  padding: 0 30px;
+  background: var(--surface-default);
+  border-bottom: 1px solid var(--border-subtle);
 }
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--ink);
+  color: var(--text-default);
   text-decoration: none;
 }
 .brand b {
-  font-size: 16px;
+  font-size: var(--font-size-16);
 }
 .sp {
   flex: 1;
 }
 .login {
-  font-size: 13px;
+  font-size: var(--font-size-13);
   font-weight: 600;
-  color: var(--focus);
+  color: var(--border-focus);
 }
 
 .hero {
-  padding: 48px 32px 40px;
-  background: var(--navy);
-  color: var(--on-navy);
+  padding: 40px 30px 40px;
+  background: var(--surface-brand-strong);
+  color: var(--text-inverse);
 }
 .heroInner {
   max-width: 1240px;
@@ -44,7 +44,7 @@
 .hero h1 {
   margin-top: 0;
   margin-bottom: 12px;
-  font-size: 34px;
+  font-size: var(--font-size-32);
   line-height: 1.2;
   letter-spacing: -0.03em;
   font-weight: 600;
@@ -52,53 +52,52 @@
 .hero p {
   margin-top: 0;
   margin-bottom: 20px;
-  color: var(--on-navy-sub2);
-  font-size: 15px;
+  color: var(--overlay-white-85);
+  font-size: var(--font-size-15);
   line-height: 1.6;
 }
 .jump {
   display: block;
   width: fit-content;
-  padding: 9px 16px;
-  border-radius: var(--r-btn);
-  background: var(--brand);
-  color: var(--navy);
+  padding: 8px 16px;
+  border-radius: var(--radius-button);
+  background: var(--action);
+  color: var(--text-inverse);
   font-weight: 600;
   text-decoration: none;
-  box-shadow: var(--shadow-btn-pri);
+  box-shadow: none;
 }
 
 .section {
   /* content width 1240px, the same as the hero text */
   max-width: calc(1240px + 64px);
   margin: 0 auto;
-  padding: 40px 32px 0;
+  padding: 40px 30px 0;
   scroll-margin-top: 16px;
 }
 .sectionHead {
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .sectionHead h2 {
   margin: 0 0 4px;
-  font-size: 20px;
+  font-size: var(--font-size-20);
   font-weight: 600;
-  color: var(--ink);
+  color: var(--text-default);
 }
 .sectionHead p {
   margin: 0;
-  color: var(--sub);
+  color: var(--text-secondary);
 }
 
 .card {
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  box-shadow: var(--lift);
+  padding: 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-default);
 }
 .muted {
   margin: 0;
-  color: var(--sub);
+  color: var(--text-secondary);
 }
 
 @media (max-width: 860px) {
@@ -109,7 +108,7 @@
     padding-right: 16px;
   }
   .hero h1 {
-    font-size: 26px;
+    font-size: var(--font-size-24);
   }
   .card {
     padding: 16px;

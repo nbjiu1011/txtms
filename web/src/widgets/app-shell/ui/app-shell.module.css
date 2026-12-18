@@ -8,7 +8,7 @@
   grid-column: 2;
   overflow: auto;
   min-height: 0;
-  background: var(--bg);
+  background: var(--surface-muted);
 }
 
 /* access denied / unavailable */
@@ -20,52 +20,52 @@
 .deniedIcon {
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  border: 2px solid var(--line2);
+  border-radius: var(--radius-circle);
+  border: 2px solid var(--border-muted);
   display: grid;
   place-items: center;
   margin: 0 auto 16px;
-  color: var(--sub);
+  color: var(--text-secondary);
 }
 .deniedIcon svg {
   width: 20px;
   height: 20px;
 }
 .denied h1 {
-  font-size: 20px;
+  font-size: var(--font-size-20);
   margin: 0 0 8px;
 }
 .denied .desc {
-  color: var(--sub);
+  color: var(--text-secondary);
 }
 .denied .note {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 
 /* notifications popover rows (.nt) */
 .nt {
   display: flex;
   gap: 10px;
-  padding: 11px 14px;
+  padding: 10px 14px;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--border-subtle);
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--font-size-13);
   width: 100%;
   background: none;
   text-align: left;
 }
 .nt:hover {
-  background: var(--sunk);
+  background: var(--surface-muted);
 }
 .ud {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
-  background: var(--focus);
+  border-radius: var(--radius-circle);
+  background: var(--border-focus);
   flex: none;
-  margin-top: 7px;
+  margin-top: 6px;
 }
 .nt.read .ud {
   background: transparent;
@@ -75,18 +75,18 @@
 }
 .nm > span {
   display: block;
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
   margin-top: 2px;
 }
 .popNote {
-  font-size: 12px;
-  color: var(--faint);
+  font-size: var(--font-size-12);
+  color: var(--text-placeholder);
 }
 .popEmpty {
-  padding: 36px 20px;
+  padding: 40px 20px;
   text-align: center;
-  color: var(--sub);
+  color: var(--text-secondary);
 }
 
 /* persona rows */
@@ -94,9 +94,9 @@
   flex: 1;
 }
 .personaMeta {
-  font-size: 12px;
+  font-size: var(--font-size-12);
   font-weight: 400;
-  color: var(--faint);
+  color: var(--text-placeholder);
 }
 
 @media (max-width: 860px) {

@@ -1,7 +1,7 @@
 /* page header (.today / .hello) — same as the role dashboard */
 .today {
-  font-size: 13px;
-  color: var(--sub);
+  font-size: var(--font-size-13);
+  color: var(--text-secondary);
   margin-bottom: 6px;
   display: inline-flex;
   align-items: center;
@@ -11,27 +11,27 @@
   content: "";
   width: 18px;
   height: 8px;
-  border-radius: 4px;
-  background: var(--brand);
+  border-radius: var(--radius-5);
+  background: var(--action);
 }
 div.hello h1 {
-  font-size: 28px;
+  font-size: var(--font-size-28);
   letter-spacing: -0.03em;
 }
 @media (max-width: 860px) {
   div.hello h1 {
-    font-size: 22px;
+    font-size: var(--font-size-21);
   }
 }
 .dash {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 18px;
+  gap: 16px;
 }
 .dash > div {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
 @media (max-width: 1180px) {
